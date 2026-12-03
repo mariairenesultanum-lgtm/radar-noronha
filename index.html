@@ -197,6 +197,7 @@
       <nav class="am-nav" role="tablist" aria-label="Seções">
         <button role="tab" id="nav-visao" data-page="visao" aria-selected="true">Visão geral</button>
         <button role="tab" id="nav-programacao" data-page="programacao" aria-selected="false">Programação portuária</button>
+        <button role="tab" id="nav-janelas" data-page="janelas" aria-selected="false">Janelas do cais</button>
         <button role="tab" id="nav-desempenho" data-page="desempenho" aria-selected="false">Desempenho</button>
         <button role="tab" id="nav-barco" data-page="barco" aria-selected="false">Por embarcação</button>
         <button role="tab" id="nav-viagens" data-page="viagens" aria-selected="false">Histórico de viagens</button>
@@ -341,6 +342,86 @@
           </div>
         </div>
       </section>
+
+      <!-- JANELAS DO CAIS (inserido por build_site.py) -->
+<section class="am-page" id="janelas" hidden>
+  <style>
+    .jc-lane-lab { font-size: 11px; fill: var(--color-fg-muted); }
+    .jc-sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; }
+    .jc-conf { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 4px; white-space: nowrap; }
+    .jc-conf.Alta { background: var(--am-green-soft); color: var(--am-green); }
+    .jc-conf.Média { background: var(--am-orange-soft); color: var(--am-orange); }
+    .jc-conf.Baixa { background: transparent; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); }
+    .jc-cls { font-size: 11px; padding: 1px 7px; border-radius: 4px; white-space: nowrap; border: 1px solid var(--color-border-line); }
+    .jc-cls.exclusivo { background: var(--am-orange-soft); border-color: transparent; color: var(--am-orange); font-weight: 600; }
+    .jc-cls.pequeno { background: var(--am-green-soft); border-color: transparent; color: var(--am-green); font-weight: 600; }
+    .jc-tabua { display: grid; gap: var(--cds-gap-sm); grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+    .jc-dia { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; display: grid; gap: 2px; }
+    .jc-dia b { font-weight: 600; }
+    .jc-dia .pm { color: var(--am-nav); font-weight: 600; }
+    .jc-dia .bm { color: var(--color-fg-muted); }
+    .jc-rules { margin: 0; padding-left: 1.2em; font-size: var(--cds-font-size-caption); display: grid; gap: 4px; }
+  </style>
+  <div class="am-ph">
+    <h2>Janelas do cais</h2>
+    <p>Previsão de quando cada barco deve atracar e desatracar no Porto de Santo Antônio, considerando o tamanho do cais, quais barcos podem dividir o cais e a maré de que cada um precisa. Horários em <b>hora de Noronha</b> (1 h a mais que Recife), o mesmo relógio dos boletins do porto.</p>
+  </div>
+  <div class="am-tiles" id="jc-tiles"></div>
+
+  <div class="am-card am-hero" id="jc-card-linha">
+    <div class="am-bar" style="justify-content: space-between">
+      <h3>Ocupação do cais e maré</h3>
+      <div class="am-legend">
+        <span><i class="jc-sw" style="background: var(--am-green)"></i>No cais (boletim)</span>
+        <span><i class="jc-sw" style="background: var(--am-nav); opacity: .75"></i>Previsto</span>
+        <span><i class="jc-sw" style="background: var(--am-orange)"></i>Ocupa o cais sozinho</span>
+        <span><i class="am-badge" style="margin:0">AM</i>Além Mar</span>
+      </div>
+    </div>
+    <p class="am-note" id="jc-ref">—</p>
+    <div class="am-chart" id="jc-chart" style="min-height: 340px"></div>
+  </div>
+
+  <div class="am-card" id="jc-card-prev">
+    <h3>Previsão por embarcação</h3>
+    <p class="am-note"><b>Janela de maré</b> = período em que a maré permite a manobra desse barco. Se a manobra não acontecer nessa janela, a seguinte é a <b>próxima janela</b>, cerca de 12 h depois. <span class="am-pill prog">Programado</span> = anunciado no grupo.</p>
+    <div class="am-tablebox">
+      <table id="jc-tab-prev">
+        <thead><tr><th>Embarcação</th><th>Situação</th><th>Chegada ao fundeio</th><th>Atracação prevista</th><th>Janela de maré</th><th>Preamar</th><th>Desatracação prevista</th><th>Por quê</th><th>Confiança</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="am-card" id="jc-card-tabua">
+    <h3>Tábua de marés · próximos dias</h3>
+    <p class="am-note" id="jc-tabua-nota">Preamares (PM) e baixa-mares (BM) no Porto de Santo Antônio, hora de Noronha.</p>
+    <div class="jc-tabua" id="jc-tabua"></div>
+  </div>
+
+  <div class="am-card" id="jc-card-regras">
+    <h3>Regras do cais aprendidas do histórico</h3>
+    <ul class="jc-rules" id="jc-regras"></ul>
+    <div class="am-tablebox">
+      <table id="jc-tab-perfis">
+        <thead><tr><th>Embarcação</th><th>No cais</th><th>Já dividiu o cais com (boletins)</th><th class="num">Maré mínima para atracar</th><th>Janela em torno da preamar</th><th>Espera a maré para sair?</th><th class="num">Permanência típica</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="am-card" id="jc-card-acc">
+    <h3>Quanto a previsão acerta</h3>
+    <p class="am-note" id="jc-acc-nota">—</p>
+    <div class="am-tablebox">
+      <table id="jc-tab-acc">
+        <thead><tr><th>Situação</th><th class="num">Casos</th><th class="num">Acerta a maré (erro até 6 h)</th><th class="num">Erro típico</th><th class="num">Só pela espera média: acerta a maré</th><th class="num">Só pela espera média: erro típico</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="am-note">Os maiores erros aparecem em filas longas: se um barco que ocupa o cais sozinho fica mais (ou menos) tempo do que o típico, todos os que estão atrás mudam de maré. A previsão é refeita a cada boletim novo.</p>
+  </div>
+</section>
 
       <!-- DESEMPENHO -->
       <section class="am-page" id="desempenho" hidden>
@@ -1303,4 +1384,4 @@ dash.onData(() => window.amRedraw());
   window.addEventListener('scroll', () => { if (matchMedia('(hover: none)').matches) hideTips(); }, { passive: true });
 })();
 </script>
-</div><p class="radar-rodape">Página gerada em <span id="radar-gerado">—</span> · atualizada automaticamente a cada 4 horas, das 06:38 às 22:38 (horário de Recife).</p></body></html>
+<script src="janelas.js"></script></div><p class="radar-rodape">Página gerada em <span id="radar-gerado">—</span> · atualizada automaticamente a cada 4 horas, das 06:38 às 22:38 (horário de Recife).</p></body></html>

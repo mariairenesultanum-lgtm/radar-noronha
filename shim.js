@@ -1,6 +1,6 @@
 /* Radar Noronha — versão independente (navegador comum). Substitui o ambiente de painel do Claude. */
 (function () {
-  var IDS = ['viagens', 'fila_diaria', 'situacao_atual', 'programacao', 'frota', 'registros', 'posicoes_ais'];
+  var IDS = ['viagens', 'fila_diaria', 'situacao_atual', 'programacao', 'frota', 'registros', 'posicoes_ais', 'janelas_cais'];
   var store = {}, calcs = {}, cache = {}, subs = [], params = {};
   try { new URLSearchParams(location.search).forEach(function (v, k) { params[k] = v; }); } catch (e) {}
   var cols = function (d) { return Array.isArray(d) && d.length && typeof d[0] === 'object' ? Object.keys(d[0]) : []; };

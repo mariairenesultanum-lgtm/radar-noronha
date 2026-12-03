@@ -1,0 +1,109 @@
+{
+ "estacao": "Porto de Santo Antônio, Fernando de Noronha",
+ "nivel_medio": 1.3778,
+ "componentes": [
+  {
+   "nome": "M2",
+   "amp": 0.7776,
+   "fase": 209.58
+  },
+  {
+   "nome": "S2",
+   "amp": 0.2646,
+   "fase": 233.14
+  },
+  {
+   "nome": "N2",
+   "amp": 0.165,
+   "fase": 195.36
+  },
+  {
+   "nome": "K2",
+   "amp": 0.0737,
+   "fase": 225.43
+  },
+  {
+   "nome": "K1",
+   "amp": 0.056,
+   "fase": 100.36
+  },
+  {
+   "nome": "O1",
+   "amp": 0.0488,
+   "fase": 29.97
+  },
+  {
+   "nome": "P1",
+   "amp": 0.0165,
+   "fase": 96.15
+  },
+  {
+   "nome": "Q1",
+   "amp": 0.0119,
+   "fase": 343.75
+  },
+  {
+   "nome": "2N2",
+   "amp": 0.0267,
+   "fase": 180.6
+  },
+  {
+   "nome": "NU2",
+   "amp": 0.0279,
+   "fase": 195.59
+  },
+  {
+   "nome": "MU2",
+   "amp": 0.0257,
+   "fase": 190.03
+  },
+  {
+   "nome": "L2",
+   "amp": 0.0145,
+   "fase": 203.31
+  },
+  {
+   "nome": "M4",
+   "amp": 0.0043,
+   "fase": 67.63
+  },
+  {
+   "nome": "MS4",
+   "amp": 0.0042,
+   "fase": 185.49
+  },
+  {
+   "nome": "MN4",
+   "amp": 0.0047,
+   "fase": 53.86
+  },
+  {
+   "nome": "M3",
+   "amp": 0.0086,
+   "fase": 86.61
+  },
+  {
+   "nome": "M6",
+   "amp": 0.0055,
+   "fase": 176.46
+  },
+  {
+   "nome": "2MS6",
+   "amp": 0.004,
+   "fase": 155.01
+  },
+  {
+   "nome": "MF",
+   "amp": 0.018,
+   "fase": 355.66
+  },
+  {
+   "nome": "MM",
+   "amp": 0.0024,
+   "fase": 5.46
+  }
+ ],
+ "origem": "Ajuste harmônico a 468 preamares/baixa-mares previstas (dez/2026, jan, abr e jul/2027) publicadas para Fernando de Noronha (temperaturadomar.pt), referidas ao nível de redução da carta.",
+ "fuso_tabua": -2.0,
+ "erro_altura_m": 0.015
+}

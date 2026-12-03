@@ -1,0 +1,677 @@
+{
+ "gerado_em": "2026-12-02T22:00",
+ "periodo": [
+  "2023-10-26T06:31",
+  "2026-11-27T05:44"
+ ],
+ "boletins": 1992,
+ "max_barcos_no_cais": 2,
+ "regras": {
+  "capacidade": 2,
+  "exclusivo": "Ocupa o cais sozinho: só atraca com o cais vazio e ninguém atraca enquanto ele estiver lá.",
+  "pequeno": "Divide o cais com qualquer barco que não seja exclusivo.",
+  "medio": "Divide o cais só com um barco pequeno."
+ },
+ "barcos": [
+  {
+   "embarcacao": "APOCALIPSE H",
+   "classe": "exclusivo",
+   "classe_origem": "Informado pela Além Mar",
+   "boletins_atracado": 303,
+   "boletins_sozinho": 302,
+   "pct_sozinho": 0.997,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-20T15:31"
+  },
+  {
+   "embarcacao": "ALRO",
+   "classe": "pequeno",
+   "classe_origem": "Informado pela Além Mar",
+   "boletins_atracado": 193,
+   "boletins_sozinho": 43,
+   "pct_sozinho": 0.223,
+   "dividiu_com": [
+    {
+     "embarcacao": "NOÉ",
+     "boletins": 22
+    },
+    {
+     "embarcacao": "PORTO VALE XXI",
+     "boletins": 22
+    },
+    {
+     "embarcacao": "ROCKY I",
+     "boletins": 22
+    },
+    {
+     "embarcacao": "ILHA F. DE NORONHA",
+     "boletins": 18
+    },
+    {
+     "embarcacao": "NORONHA LOG",
+     "boletins": 12
+    },
+    {
+     "embarcacao": "GIOVANNA I",
+     "boletins": 12
+    },
+    {
+     "embarcacao": "SLB HARMONIA",
+     "boletins": 11
+    },
+    {
+     "embarcacao": "LH LÁBARO",
+     "boletins": 8
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "TOPA TUDO",
+     "boletins": 4
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 4
+    },
+    {
+     "embarcacao": "MISTER NR",
+     "boletins": 3
+    },
+    {
+     "embarcacao": "CONCÓRDIA",
+     "boletins": 3
+    },
+    {
+     "embarcacao": "APOCALIPSE H",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-26T06:35"
+  },
+  {
+   "embarcacao": "NOÉ",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 184,
+   "boletins_sozinho": 139,
+   "pct_sozinho": 0.755,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 22
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 13
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 8
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 2
+    }
+   ],
+   "visto_atracado_ate": "2025-12-23T17:29"
+  },
+  {
+   "embarcacao": "SANTA MARIA",
+   "classe": "exclusivo",
+   "classe_origem": "Informado pela Além Mar",
+   "boletins_atracado": 171,
+   "boletins_sozinho": 171,
+   "pct_sozinho": 1.0,
+   "dividiu_com": [],
+   "visto_atracado_ate": "2026-11-22T09:03"
+  },
+  {
+   "embarcacao": "PORTO VALE XXI",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 155,
+   "boletins_sozinho": 114,
+   "pct_sozinho": 0.735,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 22
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 9
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 4
+    }
+   ],
+   "visto_atracado_ate": "2026-11-27T05:44"
+  },
+  {
+   "embarcacao": "SLB HARMONIA",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 132,
+   "boletins_sozinho": 96,
+   "pct_sozinho": 0.727,
+   "dividiu_com": [
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 15
+    },
+    {
+     "embarcacao": "ALRO",
+     "boletins": 11
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 4
+    }
+   ],
+   "visto_atracado_ate": "2025-06-05T17:29"
+  },
+  {
+   "embarcacao": "ILHA F. DE NORONHA",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 126,
+   "boletins_sozinho": 86,
+   "pct_sozinho": 0.683,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 18
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 2
+    }
+   ],
+   "visto_atracado_ate": "2026-11-18T09:12"
+  },
+  {
+   "embarcacao": "SANTA TERESA",
+   "classe": "exclusivo",
+   "classe_origem": "Informado pela Além Mar",
+   "boletins_atracado": 117,
+   "boletins_sozinho": 117,
+   "pct_sozinho": 1.0,
+   "dividiu_com": [],
+   "visto_atracado_ate": "2026-11-11T21:12"
+  },
+  {
+   "embarcacao": "ROCKY I",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 113,
+   "boletins_sozinho": 78,
+   "pct_sozinho": 0.69,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 22
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 5
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-22T21:58"
+  },
+  {
+   "embarcacao": "ARGONAUTA",
+   "classe": "pequeno",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 101,
+   "boletins_sozinho": 22,
+   "pct_sozinho": 0.218,
+   "dividiu_com": [
+    {
+     "embarcacao": "LH LÁBARO",
+     "boletins": 16
+    },
+    {
+     "embarcacao": "SLB HARMONIA",
+     "boletins": 15
+    },
+    {
+     "embarcacao": "NOÉ",
+     "boletins": 13
+    },
+    {
+     "embarcacao": "PORTO VALE XXI",
+     "boletins": 9
+    },
+    {
+     "embarcacao": "ILHA F. DE NORONHA",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "GIOVANNA I",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "NORONHA LOG",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "ALRO",
+     "boletins": 4
+    },
+    {
+     "embarcacao": "TOPA TUDO",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "ROCKY I",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-18T09:12"
+  },
+  {
+   "embarcacao": "NORONHA LOG",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 82,
+   "boletins_sozinho": 58,
+   "pct_sozinho": 0.707,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 12
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 3
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-19T06:01"
+  },
+  {
+   "embarcacao": "AMBIPAR 440",
+   "classe": "exclusivo",
+   "classe_origem": "Informado pela Além Mar",
+   "boletins_atracado": 68,
+   "boletins_sozinho": 68,
+   "pct_sozinho": 1.0,
+   "dividiu_com": [],
+   "visto_atracado_ate": "2026-11-17T05:01"
+  },
+  {
+   "embarcacao": "LH LÁBARO",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 66,
+   "boletins_sozinho": 33,
+   "pct_sozinho": 0.5,
+   "dividiu_com": [
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 16
+    },
+    {
+     "embarcacao": "ALRO",
+     "boletins": 8
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 2
+    }
+   ],
+   "visto_atracado_ate": "2026-11-03T05:15"
+  },
+  {
+   "embarcacao": "FAROL DAS ROCAS",
+   "classe": "pequeno",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 62,
+   "boletins_sozinho": 10,
+   "pct_sozinho": 0.161,
+   "dividiu_com": [
+    {
+     "embarcacao": "ILHA F. DE NORONHA",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "ALRO",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "GIOVANNA I",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "LH LÁBARO",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "PORTO VALE XXI",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "ROCKY I",
+     "boletins": 5
+    },
+    {
+     "embarcacao": "SLB HARMONIA",
+     "boletins": 4
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "NOÉ",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "NORONHA LOG",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "CONCÓRDIA",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-10-22T20:09"
+  },
+  {
+   "embarcacao": "GIOVANNA I",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 62,
+   "boletins_sozinho": 35,
+   "pct_sozinho": 0.565,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 12
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-14T05:56"
+  },
+  {
+   "embarcacao": "TOPA TUDO",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 49,
+   "boletins_sozinho": 44,
+   "pct_sozinho": 0.898,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 4
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2024-12-25T16:02"
+  },
+  {
+   "embarcacao": "BURRA LEITEIRA",
+   "classe": "pequeno",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 40,
+   "boletins_sozinho": 10,
+   "pct_sozinho": 0.25,
+   "dividiu_com": [
+    {
+     "embarcacao": "NOÉ",
+     "boletins": 8
+    },
+    {
+     "embarcacao": "ROCKY I",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "SLB HARMONIA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "PORTO VALE XXI",
+     "boletins": 4
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "ILHA F. DE NORONHA",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "GIOVANNA I",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "NORONHA LOG",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-05-04T11:07"
+  },
+  {
+   "embarcacao": "SEAWOLF I",
+   "classe": "exclusivo",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 32,
+   "boletins_sozinho": 32,
+   "pct_sozinho": 1.0,
+   "dividiu_com": [],
+   "visto_atracado_ate": "2026-11-14T15:36"
+  },
+  {
+   "embarcacao": "CONCÓRDIA",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 29,
+   "boletins_sozinho": 25,
+   "pct_sozinho": 0.862,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 3
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2024-09-04T06:57"
+  },
+  {
+   "embarcacao": "DOM ISAAC XII",
+   "classe": "pequeno",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 16,
+   "boletins_sozinho": 1,
+   "pct_sozinho": 0.062,
+   "dividiu_com": [
+    {
+     "embarcacao": "ILHA F. DE NORONHA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "NORONHA LOG",
+     "boletins": 3
+    },
+    {
+     "embarcacao": "LH LÁBARO",
+     "boletins": 2
+    },
+    {
+     "embarcacao": "GIOVANNA I",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "ALRO",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "ROCKY I",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-09-21T12:53"
+  },
+  {
+   "embarcacao": "MISTER NR",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 9,
+   "boletins_sozinho": 6,
+   "pct_sozinho": 0.667,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 3
+    }
+   ],
+   "visto_atracado_ate": "2023-11-20T17:28"
+  }
+ ],
+ "avisos": [
+  "ALRO e APOCALIPSE H aparecem juntos no cais em 1 boletim(ns), mas um deles ocupa o cais sozinho"
+ ],
+ "acuracia": {
+  "periodo": "dez/2025 a nov/2026",
+  "metodo": "Previsão refeita todo dia às 08:00 com o que se sabia naquele momento e comparada com a atracação real. 'Mesma maré' = erro de até 6 h. Base de comparação = chegada + espera típica do barco no fundeio.",
+  "linhas": [
+   {
+    "grupo": "Manobra já anunciada no grupo",
+    "n": 79,
+    "mesma_mare": 0.97,
+    "erro_mediano_h": 0.4,
+    "base_mesma_mare": 0.65,
+    "base_erro_mediano_h": 4.6
+   },
+   {
+    "grupo": "Atracação nas próximas 12 h",
+    "n": 157,
+    "mesma_mare": 0.52,
+    "erro_mediano_h": 3.7,
+    "base_mesma_mare": 0.28,
+    "base_erro_mediano_h": 8.4
+   },
+   {
+    "grupo": "Entre 12 e 24 h",
+    "n": 94,
+    "mesma_mare": 0.33,
+    "erro_mediano_h": 13.1,
+    "base_mesma_mare": 0.21,
+    "base_erro_mediano_h": 18.0
+   },
+   {
+    "grupo": "Entre 24 e 48 h",
+    "n": 294,
+    "mesma_mare": 0.32,
+    "erro_mediano_h": 12.7,
+    "base_mesma_mare": 0.2,
+    "base_erro_mediano_h": 21.2
+   },
+   {
+    "grupo": "Mais de 48 h",
+    "n": 537,
+    "mesma_mare": 0.21,
+    "erro_mediano_h": 23.0,
+    "base_mesma_mare": 0.14,
+    "base_erro_mediano_h": 29.7
+   }
+  ]
+ }
+}

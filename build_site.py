@@ -5,8 +5,28 @@ Com --embutir: um único radar.html com os dados dentro (para abrir direto no na
 import json, sys, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 page_p, saida, dest, agora = sys.argv[1:5]; emb = "--embutir" in sys.argv
-IDS = ['viagens', 'fila_diaria', 'situacao_atual', 'programacao', 'frota', 'registros', 'posicoes_ais']
+IDS = ['viagens', 'fila_diaria', 'situacao_atual', 'programacao', 'frota', 'registros', 'posicoes_ais', 'janelas_cais']
 page = open(page_p).read()
+# Janelas do cais: previsão de atracação com regras do cais e maré (janelas.py + perfil_cais.json).
+try:
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location("janelas_radar", os.path.join(HERE, "janelas.py"))
+    _jn = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_jn)
+    _jn.main(saida, os.path.join(HERE, "perfil_cais.json"), os.path.join(saida, "janelas_cais.json"))
+except Exception as _e:
+    print("aviso: janelas do cais não calculadas:", _e)
+    if not os.path.exists(os.path.join(saida, "janelas_cais.json")):
+        json.dump({}, open(os.path.join(saida, "janelas_cais.json"), "w"))
+_jhtml = open(os.path.join(HERE, "janelas.html")).read()
+_nav_prog = '<button role="tab" id="nav-programacao" data-page="programacao" aria-selected="false">Programação portuária</button>'
+if 'id="nav-janelas"' not in page and _nav_prog in page:
+    page = page.replace(_nav_prog, _nav_prog + '\n        <button role="tab" id="nav-janelas" data-page="janelas" aria-selected="false">Janelas do cais</button>')
+if 'id="janelas"' not in page:
+    if "<!-- DESEMPENHO -->" in page:
+        page = page.replace("<!-- DESEMPENHO -->", _jhtml + "\n      <!-- DESEMPENHO -->", 1)
+    else:
+        print("aviso: seção Desempenho não encontrada; janelas no fim da página")
+        page = page + _jhtml
 def rep(old, new):
     global page
     if old in page: page = page.replace(old, new)
@@ -27,8 +47,9 @@ foot = '<p class="radar-rodape">Página gerada em <span id="radar-gerado">—</s
 os.makedirs(dest, exist_ok=True)
 if emb:
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    jjs = open(f"{HERE}/janelas.js").read()
     out = (head + f"<style>{tok}</style><script>{d3}</script><script>window.RADAR_DATA={blob};</script><script>{shim}</script></head><body>"
-           f'<div id="dash-root">{page}</div>{foot}</body></html>')
+           f'<div id="dash-root">{page}<script>{jjs}</script></div>{foot}</body></html>')
     open(f"{dest}/radar.html", "w").write(out)
 else:
     # Tudo na raiz do repositório (o envio pelo site do GitHub achata pastas).
@@ -38,6 +59,9 @@ else:
         shutil.copy(f"{HERE}/d3.min.js", f"{dest}/d3.min.js")
     open(f"{dest}/radar.css", "w").write(tok); open(f"{dest}/radar-shim.js", "w").write(shim)
     open(f"{dest}/index.html", "w").write(head + '<link rel="stylesheet" href="radar.css"><script src="d3.min.js"></script><script src="radar-shim.js"></script></head><body>'
-        f'<div id="dash-root">{page}</div>{foot}</body></html>')
+        f'<div id="dash-root">{page}<script src="janelas.js"></script></div>{foot}</body></html>')
+    if not same:
+        for f in ("janelas.js",):
+            shutil.copy(f"{HERE}/{f}", f"{dest}/{f}")
     open(f"{dest}/.nojekyll", "w").write("")
 print("ok")
