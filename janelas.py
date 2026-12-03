@@ -27,7 +27,8 @@ mare = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(mare)
 
 STEP = timedelta(minutes=10)
 ESPACO = timedelta(minutes=20)        # intervalo mínimo entre a saída de um barco e a entrada do próximo
-PREP = timedelta(minutes=30)          # do fundeio até poder atracar
+PREP = timedelta(minutes=30)
+LUZ = timedelta(minutes=20)           # tolerância de claridade antes do nascer e depois do pôr do sol          # do fundeio até poder atracar
 HORIZONTE = timedelta(days=10)
 PISO = {"exclusivo": (1.6, -2.5), "medio": (1.3, -3.0), "pequeno": (0.9, -3.0)}  # maré mínima e antecedência máxima por classe (calado)
 DEF_CLS = {  # valores de reserva quando o barco tem pouco histórico
@@ -72,6 +73,18 @@ class Tide:
                 te = self.ini + STEP * (i + x)
                 self.ext.append((te.replace(second=0, microsecond=0), round(b - 0.25 * (a - c) * x, 2), "PM" if b > a else "BM"))
         self.pms = [e for e in self.ext if e[2] == "PM"]
+        # luz do dia: a Marinha não permite manobra à noite (nascer − 20 min até pôr do sol + 20 min)
+        self.dia = [False] * n
+        cache = {}
+        for i in range(n):
+            t = self.ini + i * STEP
+            k = t.date()
+            if k not in cache:
+                a, b = mare.sol(k)
+                cache[k] = (a - LUZ, b + LUZ)
+            a, b = cache[k]
+            self.dia[i] = a <= t <= b
+        self.sol = cache
         # para cada passo: índice da preamar mais próxima
         self.near = [0] * n
         k = 0
@@ -94,8 +107,13 @@ class Tide:
         return (t - self.pm(t)[0]).total_seconds() / 3600
 
     def ok(self, t, lo, hi, hmin):
+        if not self.dia[self.i(t)]:
+            return False
         r = self.rel(t)
         return lo <= r <= hi and self.alt(t) >= hmin
+
+    def luz(self, t):
+        return self.dia[self.i(t)]
 
     def proxima(self, t, lo, hi, hmin, limite=None):
         limite = limite or t + HORIZONTE
@@ -211,7 +229,10 @@ def saida_prevista(tide, p, inicio, cedo=None):
     if p.get("sai_na_mare"):
         t = tide.proxima(fim, p["des_lo"], p["des_hi"], p["des_hmin"])
         return (t or fim), True
-    return fim, False
+    t = fim
+    while not tide.luz(t) and t < fim + timedelta(hours=14):
+        t += STEP
+    return t, False
 
 
 def simular(estado, ref, par, perfil, tide, programados=None):
@@ -267,7 +288,7 @@ def simular(estado, ref, par, perfil, tide, programados=None):
             fim = progd
         cais.occ.append({"v": e["v"], "cls": p["classe"], "ini": t, "fim": fim})
         pm_t, pm_h, _ = tide.pm(t)
-        ja, jb = tide.janela(t, p["lo"], p["hi"], p["hmin"]) if tide.ok(t, p["lo"], p["hi"], p["hmin"]) else (t, t)
+        ja, jb = tide.janela(t, p["lo"], p["hi"], p["hmin"]) if tide.ok(t, p["lo"], p["hi"], p["hmin"]) else (None, None)
         # motivo
         if fonte == "Programado":
             motivo = "Atracação anunciada no grupo"
@@ -282,6 +303,8 @@ def simular(estado, ref, par, perfil, tide, programados=None):
             else:
                 motivo = f"Aguarda vaga no cais (saída do {nb})"
             rec["aguarda"] = nb
+        elif t_mare and base < t_mare - timedelta(hours=1) and not tide.luz(base):
+            motivo = "Aguarda o dia clarear: a Marinha não permite manobra à noite"
         elif t_mare and base < t_mare - timedelta(hours=1):
             motivo = f"Aguarda maré: precisa de pelo menos {str(p['hmin']).replace('.', ',')} m, perto da preamar"
         else:
@@ -296,8 +319,8 @@ def simular(estado, ref, par, perfil, tide, programados=None):
             conf = "Média" if e["st"] == "Fundeio" else "Baixa"
         else:
             conf = "Baixa"
-        prox = tide.proxima(jb + timedelta(hours=3), p["lo"], p["hi"], p["hmin"])
-        rec.update(atracacao_prevista=F(t), atracacao_fonte=fonte, janela_ini=F(ja), janela_fim=F(jb),
+        prox = tide.proxima((jb or t) + timedelta(hours=3), p["lo"], p["hi"], p["hmin"])
+        rec.update(atracacao_prevista=F(t), atracacao_fonte=fonte, janela_ini=F(ja), janela_fim=F(jb), fora_da_janela=ja is None,
                    preamar=F(pm_t), preamar_altura=pm_h, mare_no_horario=round(tide.alt(t), 2),
                    proxima_janela=F(prox), desatracacao_prevista=F(fim),
                    desatracacao_fonte="Programado" if progd and progd > t else ("Estimativa (na maré)" if saimare else "Estimativa"),
@@ -352,7 +375,9 @@ def main(pasta, perfil_path, out_path):
     t = ref - timedelta(hours=12)
     while t <= ref + timedelta(days=7):
         curva.append({"t": F(t), "h": round(tide_hist.alt(t), 2)}); t += timedelta(minutes=20)
-    mares = [{"t": F(a), "h": h, "tipo": "Preamar" if k == "PM" else "Baixa-mar"} for a, h, k in tide_hist.ext
+    sois = [{"dia": k.isoformat(), "nascer": F(a + LUZ), "por": F(b - LUZ)} for k, (a, b) in sorted(tide_hist.sol.items())
+            if ref - timedelta(days=1) <= datetime(k.year, k.month, k.day) <= ref + timedelta(days=8)]
+    mares = [{"t": F(a), "h": h, "tipo": "Preamar" if k == "PM" else "Baixa-mar", "de_dia": tide_hist.luz(a)} for a, h, k in tide_hist.ext
              if ref - timedelta(hours=12) <= a <= ref + timedelta(days=7)]
     perfis = []
     pc = {b["embarcacao"]: b for b in perfil["barcos"]}
@@ -376,7 +401,7 @@ def main(pasta, perfil_path, out_path):
         "gerado_em": datetime.now().strftime("%Y-%m-%dT%H:%M"),
         "referencia": F(ref), "fuso": "Hora de Noronha (UTC−2), o mesmo relógio dos boletins do porto",
         "previsoes": [dict(r, empresa=r.get("empresa") or empresa.get(r["embarcacao"])) for r in prev],
-        "ocupacao": ocup, "mares": mares, "curva": curva, "perfis": perfis,
+        "ocupacao": ocup, "mares": mares, "sol": sois, "curva": curva, "perfis": perfis,
         "regras": perfil.get("regras"), "estudo": {"boletins": perfil.get("boletins"), "periodo": perfil.get("periodo")},
         "mare_fonte": tide_hist.M.info.get("origem"), "acuracia": perfil.get("acuracia"), "avisos_cais": perfil.get("avisos", []),
     }

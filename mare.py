@@ -122,3 +122,20 @@ class Mare:
             t0, h0, t1, h1 = t1, h1, t, h2
             t += dt
         return out
+
+
+def sol(dia, lat=-3.85, lon=-32.42, fuso=-2, altitude=-0.833):
+    """Nascer e pôr do sol (datetime local) no dia dado. altitude=-6 dá o crepúsculo civil."""
+    n = (datetime(dia.year, dia.month, dia.day) - datetime(2000, 1, 1)).days
+    Jstar = n - lon / 360.0
+    M = (357.5291 + 0.98560028 * Jstar) % 360
+    C = 1.9148 * math.sin(M * D2R) + 0.02 * math.sin(2 * M * D2R) + 0.0003 * math.sin(3 * M * D2R)
+    lam = (M + C + 180 + 102.9372) % 360
+    Jt = Jstar + 0.0053 * math.sin(M * D2R) - 0.0069 * math.sin(2 * lam * D2R)
+    dec = math.asin(math.sin(lam * D2R) * math.sin(23.44 * D2R))
+    cosw = (math.sin(altitude * D2R) - math.sin(lat * D2R) * math.sin(dec)) / (math.cos(lat * D2R) * math.cos(dec))
+    w = math.degrees(math.acos(max(-1, min(1, cosw))))
+    base = datetime(2000, 1, 1, 12) + timedelta(hours=fuso)
+    nasce = base + timedelta(days=Jt - w / 360)
+    poe = base + timedelta(days=Jt + w / 360)
+    return nasce.replace(microsecond=0), poe.replace(microsecond=0)

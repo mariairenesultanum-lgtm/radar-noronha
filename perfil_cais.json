@@ -630,7 +630,7 @@
  ],
  "acuracia": {
   "periodo": "dez/2025 a nov/2026",
-  "metodo": "Previsão refeita todo dia às 08:00 com o que se sabia naquele momento e comparada com a atracação real. 'Mesma maré' = erro de até 6 h. Base de comparação = chegada + espera típica do barco no fundeio.",
+  "metodo": "Previsão refeita todo dia às 08:00 só com o que se sabia naquele momento e comparada com a atracação real. 'Acerta a maré' = erro de até 6 h. Base de comparação = chegada + espera típica do barco no fundeio.",
   "linhas": [
    {
     "grupo": "Manobra já anunciada no grupo",
@@ -643,8 +643,8 @@
    {
     "grupo": "Atracação nas próximas 12 h",
     "n": 157,
-    "mesma_mare": 0.52,
-    "erro_mediano_h": 3.7,
+    "mesma_mare": 0.5,
+    "erro_mediano_h": 7.6,
     "base_mesma_mare": 0.28,
     "base_erro_mediano_h": 8.4
    },
@@ -652,25 +652,25 @@
     "grupo": "Entre 12 e 24 h",
     "n": 94,
     "mesma_mare": 0.33,
-    "erro_mediano_h": 13.1,
+    "erro_mediano_h": 14.3,
     "base_mesma_mare": 0.21,
     "base_erro_mediano_h": 18.0
    },
    {
     "grupo": "Entre 24 e 48 h",
     "n": 294,
-    "mesma_mare": 0.32,
-    "erro_mediano_h": 12.7,
+    "mesma_mare": 0.35,
+    "erro_mediano_h": 15.1,
     "base_mesma_mare": 0.2,
     "base_erro_mediano_h": 21.2
    },
    {
     "grupo": "Mais de 48 h",
-    "n": 537,
-    "mesma_mare": 0.21,
-    "erro_mediano_h": 23.0,
+    "n": 536,
+    "mesma_mare": 0.23,
+    "erro_mediano_h": 24.3,
     "base_mesma_mare": 0.14,
-    "base_erro_mediano_h": 29.7
+    "base_erro_mediano_h": 29.6
    }
   ]
  }

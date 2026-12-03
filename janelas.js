@@ -18,12 +18,12 @@
   function tiles(d) {
     const box = $('jc-tiles'); box.replaceChildren();
     const ref = D(d.referencia);
-    const prox = d.mares.find((x) => x.tipo === 'Preamar' && D(x.t) >= ref);
+    const prox = d.mares.find((x) => x.tipo === 'Preamar' && D(x.t) >= ref && x.de_dia !== false);
     const fila = d.previsoes.filter((r) => r.situacao !== 'Atracado');
     const prox_atr = fila.filter((r) => r.atracacao_prevista).sort((a, b) => D(a.atracacao_prevista) - D(b.atracacao_prevista))[0];
     const amf = fila.filter(isAM);
     const t = (tag, lab, val, def, hl) => { const x = el('div', 'am-tile' + (hl ? ' hl' : '')); x.append(el('span', 'am-tag now', tag), el('span', 'lab', lab), el('span', 'val', val)); if (def) x.append(el('span', 'def', def)); box.append(x); };
-    t('Maré', 'Próxima preamar após o boletim', prox ? hm(prox.t) : '—', prox ? DS[D(prox.t).getDay()] + ' ' + pad(D(prox.t).getDate()) + '/' + pad(D(prox.t).getMonth() + 1) + ' · ' + m(prox.h) : '');
+    t('Maré', 'Próxima preamar com luz do dia', prox ? hm(prox.t) : '—', prox ? DS[D(prox.t).getDay()] + ' ' + pad(D(prox.t).getDate()) + '/' + pad(D(prox.t).getMonth() + 1) + ' · ' + m(prox.h) : '');
     t('Agora', 'Na fila para atracar', String(fila.length), 'fundeio + navegando');
     t('Previsão', 'Próxima atracação', prox_atr ? hm(prox_atr.atracacao_prevista) : '—', prox_atr ? nm(prox_atr.embarcacao) + ' · ' + dhm(prox_atr.atracacao_prevista).slice(0, 9) : '');
     t('Previsão', 'Barcos Além Mar na fila', String(amf.length), amf.map((r) => nm(r.embarcacao) + ' ' + (r.atracacao_prevista ? dhm(r.atracacao_prevista) : '—')).join(' · ') || 'nenhum', true);
@@ -40,6 +40,14 @@
     const x = d3.scaleTime().domain([x0, x1]).range([ML, W - MR]);
     const TH = 120, LH = 34, GAP = 34, H = TH + GAP + 2 * LH + 40;
     const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Maré e ocupação prevista do cais');
+    // noites (sem manobra: determinação da Marinha)
+    const sol = (d.sol || []).map((z) => ({ a: D(z.nascer), b: D(z.por) }));
+    const noites = [];
+    for (let i = 0; i + 1 < sol.length; i++) noites.push({ a: sol[i].b, b: sol[i + 1].a });
+    if (sol.length) noites.unshift({ a: new Date(+sol[0].a - 12 * 36e5), b: sol[0].a });
+    svg.append('g').selectAll('rect').data(noites.filter((n) => n.b > x0 && n.a < x1)).join('rect')
+      .attr('x', (n) => x(Math.max(n.a, x0))).attr('width', (n) => Math.max(0, x(Math.min(n.b, x1)) - x(Math.max(n.a, x0))))
+      .attr('y', 0).attr('height', H - 22).attr('fill', 'var(--color-fg)').attr('opacity', 0.06);
     // dias
     const days = d3.timeDay.range(d3.timeDay.ceil(x0), x1);
     svg.append('g').selectAll('line').data(days).join('line').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', 0).attr('y2', H - 22).attr('stroke', 'var(--color-border-line)');
@@ -105,7 +113,7 @@
       const a = td(tr, r.situacao === 'Atracado' ? 'atracou ' + dhm(r.atracacao_prevista) : (r.atracacao_prevista ? dhm(r.atracacao_prevista) : '—'));
       if (r.atracacao_fonte === 'Programado') { a.append(document.createTextNode(' ')); a.append(el('span', 'am-pill prog', 'Programado')); }
       if (r.espera_h != null && r.situacao !== 'Atracado') a.append(el('span', 'am-sub', 'espera de ' + hh(r.espera_h) + ' no fundeio'));
-      const j = td(tr, r.janela_ini ? hm(r.janela_ini) + '–' + hm(r.janela_fim) : '—');
+      const j = td(tr, r.janela_ini ? hm(r.janela_ini) + '–' + hm(r.janela_fim) : (r.fora_da_janela && r.atracacao_fonte === 'Programado' ? 'fora da janela típica' : '—'));
       if (r.proxima_janela) j.append(el('span', 'am-sub', 'próxima: ' + dhm(r.proxima_janela)));
       td(tr, r.preamar ? hm(r.preamar) + ' · ' + m(r.preamar_altura) : '—');
       const de = td(tr, dhm(r.desatracacao_prevista));
@@ -138,6 +146,7 @@
       'Sozinho: ' + (d.regras ? d.regras.exclusivo : ''),
       'Médio: ' + (d.regras ? d.regras.medio : ''),
       'Pequeno: ' + (d.regras ? d.regras.pequeno : ''),
+      'Luz do dia: a Marinha não permite manobra à noite. A previsão só usa horários entre o nascer e o pôr do sol, com 20 min de tolerância (no histórico, 98% das manobras programadas ficaram dentro desse horário).',
       'Maré: a janela de cada barco vem das manobras programadas pelo porto no histórico (quanto antes e depois da preamar) e a maré mínima é a mais baixa com que ele costuma atracar, o que reflete o calado.',
     ];
     L.forEach((t) => ul.append(el('li', '', t)));
