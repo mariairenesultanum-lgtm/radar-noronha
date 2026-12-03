@@ -360,6 +360,16 @@
     .jc-dia b { font-weight: 600; }
     .jc-dia .pm { color: var(--am-nav); font-weight: 600; }
     .jc-dia .bm { color: var(--color-fg-muted); }
+    .jc-form { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); align-items: end; font-size: var(--cds-font-size-caption); }
+    .jc-form label { display: grid; gap: 3px; color: var(--color-fg-muted); }
+    .jc-form select, .jc-form input { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 5px 8px; min-height: 34px; }
+    .jc-btn { font: inherit; font-size: var(--cds-font-size-body); background: var(--am-green); color: #fff; border: 0; border-radius: var(--cds-radius); padding: 7px 14px; cursor: pointer; font-weight: 600; min-height: 34px; }
+    .jc-btn.ghost { background: none; color: var(--am-green); border: 1px solid var(--am-green); }
+    .jc-btn.mini { font-size: var(--cds-font-size-caption); padding: 3px 9px; min-height: 0; }
+    .jc-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .jc-chips li { display: inline-flex; align-items: center; gap: 6px; background: var(--am-orange-soft); color: var(--color-fg); border-radius: 999px; padding: 3px 4px 3px 12px; font-size: var(--cds-font-size-caption); }
+    .jc-chips button { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: var(--color-fg-muted); padding: 0 6px; }
+    .jc-best td { font-weight: 600; }
     .jc-rules { margin: 0; padding-left: 1.2em; font-size: var(--cds-font-size-caption); display: grid; gap: 4px; }
   </style>
   <div class="am-ph">
@@ -367,6 +377,49 @@
     <p>Previsão de quando cada barco deve atracar e desatracar no Porto de Santo Antônio, considerando o tamanho do cais, quais barcos podem dividir o cais e a maré de que cada um precisa. Manobras só com maré e com luz do dia (a Marinha não permite manobra à noite). Horários em <b>hora de Noronha</b> (1 h a mais que Recife), o mesmo relógio dos boletins do porto.</p>
   </div>
   <div class="am-tiles" id="jc-tiles"></div>
+
+  <div class="am-card" id="jc-card-sim">
+    <div class="am-bar" style="justify-content: space-between">
+      <h3>Simular cenários</h3>
+      <span class="am-pill prog" id="jc-sim-ativo" hidden>Mostrando o cenário simulado</span>
+    </div>
+    <p class="am-note">Acrescente o que você sabe e o grupo ainda não anunciou. A ocupação do cais, a tabela e o "melhor horário de saída" abaixo passam a usar o cenário. Nada aqui altera o Radar para outras pessoas.</p>
+    <div class="jc-form">
+      <label>O que muda<select id="jc-f-tipo">
+        <option value="saida">Barco sai do continente</option>
+        <option value="desatracacao">Barco desatraca (sai do cais) em</option>
+        <option value="atracacao">Barco atraca em</option>
+        <option value="retirar">Tirar barco da fila</option>
+      </select></label>
+      <label>Embarcação<select id="jc-f-barco"></select></label>
+      <label id="jc-f-porto-l">Saindo de<select id="jc-f-porto"><option>Recife</option><option>Natal</option></select></label>
+      <label id="jc-f-quando-l"><span id="jc-f-quando-lab">Quando (hora de Recife)</span><input type="datetime-local" id="jc-f-quando" step="600"></label>
+      <button class="jc-btn" id="jc-f-add">Adicionar</button>
+    </div>
+    <p class="am-note" id="jc-f-dica"></p>
+    <ul class="jc-chips" id="jc-cen"></ul>
+    <div class="am-bar"><button class="jc-btn ghost" id="jc-cen-limpar" hidden>Limpar cenário</button></div>
+  </div>
+
+  <div class="am-card" id="jc-card-melhor">
+    <h3>Melhor horário de saída</h3>
+    <p class="am-note">Testa saídas de hora em hora e mostra quanto tempo o barco ficaria na boia em cada caso e, para cada janela de atracação possível, a saída que deixa o barco menos tempo esperando, considerando a fila atual, as manobras anunciadas, a maré, a luz do dia e o seu cenário. A chegada usa a travessia típica do barco. <b>Folga na travessia</b> = continua na mesma janela mesmo se a viagem for mais rápida ou mais lenta que o normal.</p>
+    <div class="jc-form">
+      <label>Embarcação<select id="jc-m-barco"></select></label>
+      <label>Saindo de<select id="jc-m-porto"><option>Recife</option><option>Natal</option></select></label>
+      <label>Saídas a partir de (hora de Recife)<input type="datetime-local" id="jc-m-de" step="3600"></label>
+      <label>Por quantos dias<select id="jc-m-dias"><option>3</option><option selected>5</option><option>7</option></select></label>
+      <button class="jc-btn" id="jc-m-ir">Calcular</button>
+    </div>
+    <p class="am-note" id="jc-m-nota"></p>
+    <div class="am-chart" id="jc-m-chart" style="min-height: 200px" hidden></div>
+    <div class="am-tablebox" id="jc-m-box" hidden>
+      <table id="jc-m-tab">
+        <thead><tr><th>Saída recomendada (hora de Recife)</th><th>Chegada ao fundeio</th><th>Atracação prevista</th><th class="num">Tempo na boia</th><th>Folga na travessia</th><th>Desatracação prevista</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
 
   <div class="am-card am-hero" id="jc-card-linha">
     <div class="am-bar" style="justify-content: space-between">
@@ -1385,4 +1438,4 @@ dash.onData(() => window.amRedraw());
   window.addEventListener('scroll', () => { if (matchMedia('(hover: none)').matches) hideTips(); }, { passive: true });
 })();
 </script>
-<script src="janelas.js"></script></div><p class="radar-rodape">Página gerada em <span id="radar-gerado">—</span> · atualizada automaticamente a cada 4 horas, das 06:38 às 22:38 (horário de Recife).</p></body></html>
+<script src="janelas_sim.js"></script><script src="janelas.js"></script></div><p class="radar-rodape">Página gerada em <span id="radar-gerado">—</span> · atualizada automaticamente a cada 4 horas, das 06:38 às 22:38 (horário de Recife).</p></body></html>

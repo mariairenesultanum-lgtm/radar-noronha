@@ -9,4 +9,4 @@ A aba **Janelas do cais** prevê atracações e desatracações no Porto de Sant
 - a maré do porto (`mare.py` + `mare_constantes.json`, análise harmônica);
 - a permanência típica e a janela de maré de cada barco, recalculadas a cada atualização a partir de `viagens.json` e `programacao.json`.
 
-`build_site.py` roda `janelas.py` sozinho e grava `janelas_cais.json`. Horários em hora de Noronha (UTC−2), o relógio dos boletins.
+`build_site.py` roda `janelas.py` sozinho e grava `janelas_cais.json`. O simulador de cenários e o "melhor horário de saída" rodam no navegador (`janelas_sim.js`, mesma lógica de `janelas.py`); os cenários ficam só no navegador de quem os criou. Horários em hora de Noronha (UTC−2), o relógio dos boletins.

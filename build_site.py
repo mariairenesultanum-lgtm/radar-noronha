@@ -47,7 +47,7 @@ foot = '<p class="radar-rodape">Página gerada em <span id="radar-gerado">—</s
 os.makedirs(dest, exist_ok=True)
 if emb:
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    jjs = open(f"{HERE}/janelas.js").read()
+    jjs = open(f"{HERE}/janelas_sim.js").read() + "\n" + open(f"{HERE}/janelas.js").read()
     out = (head + f"<style>{tok}</style><script>{d3}</script><script>window.RADAR_DATA={blob};</script><script>{shim}</script></head><body>"
            f'<div id="dash-root">{page}<script>{jjs}</script></div>{foot}</body></html>')
     open(f"{dest}/radar.html", "w").write(out)
@@ -59,9 +59,9 @@ else:
         shutil.copy(f"{HERE}/d3.min.js", f"{dest}/d3.min.js")
     open(f"{dest}/radar.css", "w").write(tok); open(f"{dest}/radar-shim.js", "w").write(shim)
     open(f"{dest}/index.html", "w").write(head + '<link rel="stylesheet" href="radar.css"><script src="d3.min.js"></script><script src="radar-shim.js"></script></head><body>'
-        f'<div id="dash-root">{page}<script src="janelas.js"></script></div>{foot}</body></html>')
+        f'<div id="dash-root">{page}<script src="janelas_sim.js"></script><script src="janelas.js"></script></div>{foot}</body></html>')
     if not same:
-        for f in ("janelas.js",):
+        for f in ("janelas_sim.js", "janelas.js"):
             shutil.copy(f"{HERE}/{f}", f"{dest}/{f}")
     open(f"{dest}/.nojekyll", "w").write("")
 print("ok")

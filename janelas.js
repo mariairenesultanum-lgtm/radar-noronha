@@ -111,13 +111,14 @@
       const s = td(tr, ''); s.append(el('span', 'am-pill ' + ({ Atracado: 'atr', Fundeio: 'fun', Navegando: 'nav' }[r.situacao] || ''), r.situacao === 'Fundeio' ? 'Fundeio' : r.situacao));
       td(tr, r.chegada ? dhm(r.chegada) + (r.situacao === 'Navegando' ? ' (prev.)' : '') : '—');
       const a = td(tr, r.situacao === 'Atracado' ? 'atracou ' + dhm(r.atracacao_prevista) : (r.atracacao_prevista ? dhm(r.atracacao_prevista) : '—'));
-      if (r.atracacao_fonte === 'Programado') { a.append(document.createTextNode(' ')); a.append(el('span', 'am-pill prog', 'Programado')); }
+      if (r.atracacao_fonte === 'Programado' || r.atracacao_fonte === 'Cenário') { a.append(document.createTextNode(' ')); a.append(el('span', 'am-pill prog', r.atracacao_fonte)); }
+      if (r.cenario) n.append(el('span', 'am-sub', 'saída do cenário'));
       if (r.espera_h != null && r.situacao !== 'Atracado') a.append(el('span', 'am-sub', 'espera de ' + hh(r.espera_h) + ' no fundeio'));
       const j = td(tr, r.janela_ini ? hm(r.janela_ini) + '–' + hm(r.janela_fim) : (r.fora_da_janela && r.atracacao_fonte === 'Programado' ? 'fora da janela típica' : '—'));
       if (r.proxima_janela) j.append(el('span', 'am-sub', 'próxima: ' + dhm(r.proxima_janela)));
       td(tr, r.preamar ? hm(r.preamar) + ' · ' + m(r.preamar_altura) : '—');
       const de = td(tr, dhm(r.desatracacao_prevista));
-      if (r.desatracacao_fonte) de.append(el('span', 'am-sub', r.desatracacao_fonte === 'Programado' ? 'anunciada no grupo' : r.desatracacao_fonte === 'Estimativa (na maré)' ? 'permanência típica + espera da maré' : 'permanência típica'));
+      if (r.desatracacao_fonte) de.append(el('span', 'am-sub', r.desatracacao_fonte === 'Programado' ? 'anunciada no grupo' : r.desatracacao_fonte === 'Cenário' ? 'definida no cenário' : r.desatracacao_fonte === 'Estimativa (na maré)' ? 'permanência típica + espera da maré' : 'permanência típica'));
       td(tr, r.situacao === 'Atracado' ? 'Já no cais' : (r.motivo || '—'));
       const c = td(tr, ''); if (r.confianca) c.append(el('span', 'jc-conf ' + r.confianca, r.confianca));
       tb.append(tr);
@@ -175,6 +176,138 @@
     a.linhas.forEach((l) => { const tr = el('tr'); td(tr, l.grupo); td(tr, String(l.n), 'num'); td(tr, p(l.mesma_mare), 'num'); td(tr, hh(l.erro_mediano_h), 'num'); td(tr, p(l.base_mesma_mare), 'num'); td(tr, hh(l.base_erro_mediano_h), 'num'); tb.append(tr); });
   }
 
+  /* ---------- simulador ---------- */
+  const LS = 'radar-noronha-cenarios';
+  let cen = []; try { cen = JSON.parse(localStorage.getItem(LS) || '[]') || []; } catch (e) { cen = []; }
+  const salvar = () => { try { localStorage.setItem(LS, JSON.stringify(cen)); } catch (e) {} };
+  let motor = null, motorRef = null, ultimo = null, base = null;
+  const MO = () => window.JanelasMotor;
+  const getMotor = (d) => { if (!d.sim || !MO()) return null; if (motorRef !== d.sim.ref) { motor = MO()(d.sim); motorRef = d.sim.ref; } return motor; };
+  const recifeStr = (mins) => MO().fm(mins - 60); // hora de Noronha -> hora de Recife
+  const dhmR = (mins) => dhm(recifeStr(mins));
+  const TIPO = { saida: 'sai de', desatracacao: 'desatraca', atracacao: 'atraca', retirar: 'sai da fila' };
+  const cenTexto = (c) => c.tipo === 'retirar' ? nm(c.v) + ' sai da fila' : c.tipo === 'saida'
+    ? nm(c.v) + ' sai de ' + c.porto + ' ' + dhmR(c.t) + ' (Recife)'
+    : nm(c.v) + ' ' + TIPO[c.tipo] + ' ' + dhm(MO().fm(c.t)) + ' (Noronha)';
+
+  function visao(d) {
+    const M = getMotor(d);
+    if (!M || !cen.length) return d;
+    const valid = cen.filter((c) => c.tipo === 'retirar' || c.t >= M.ref - 1440);
+    const r = M.rodar(valid);
+    const emp = d.sim.empresa || {};
+    return Object.assign({}, d, {
+      previsoes: r.previsoes.map((x) => Object.assign(x, { empresa: emp[x.embarcacao] })),
+      ocupacao: r.ocupacao.map((x) => Object.assign(x, { empresa: emp[x.embarcacao] })),
+      _cenario: true,
+    });
+  }
+
+  function formulario(d) {
+    const M = getMotor(d); const card = $('jc-card-sim');
+    if (!M) { card.hidden = true; $('jc-card-melhor').hidden = true; return; }
+    const frota = d.sim.frota.slice().sort();
+    const fill = (sel, list) => { const v = sel.value; sel.replaceChildren(...list.map((x) => { const o = el('option', '', nm(x) + ((d.sim.empresa || {})[x] === 'Além Mar' ? ' (AM)' : '')); o.value = x; return o; })); if (list.includes(v)) sel.value = v; };
+    fill($('jc-f-barco'), frota);
+    const am_ = frota.filter((x) => (d.sim.empresa || {})[x] === 'Além Mar');
+    fill($('jc-m-barco'), am_.length ? am_ : frota);
+    const refR = recifeStr(M.ref);
+    const inicioHora = refR.slice(0, 13) + ':00';
+    if (!$('jc-m-de').value) $('jc-m-de').value = inicioHora;
+    if (!$('jc-f-quando').value) $('jc-f-quando').value = inicioHora;
+    const tipo = $('jc-f-tipo').value;
+    $('jc-f-porto-l').hidden = tipo !== 'saida';
+    $('jc-f-quando-l').hidden = tipo === 'retirar';
+    $('jc-f-quando-lab').textContent = tipo === 'saida' ? 'Quando (hora de Recife)' : 'Quando (hora de Noronha)';
+    const v = $('jc-f-barco').value;
+    const tr = v ? M.travessia(v, $('jc-f-porto').value) : null;
+    $('jc-f-dica').textContent = tipo === 'saida' && tr ? 'Travessia típica do ' + nm(v) + ' saindo de ' + $('jc-f-porto').value + ': ' + hh(tr.med) + ' (normalmente entre ' + hh(tr.q1) + ' e ' + hh(tr.q3) + (tr.n ? '' : '; sem histórico próprio, usei barcos parecidos') + '). Se o barco já estiver na rota, a nova saída substitui a atual.'
+      : tipo === 'desatracacao' ? 'Use para "o barco X vai sair do cais tal hora". Quem está atrás dele na fila é recalculado.'
+      : tipo === 'atracacao' ? 'Use quando souber que o porto vai atracar um barco num horário. Ele entra na frente da fila nesse horário.'
+      : 'Tira o barco da fila (por exemplo, se ele desistiu ou mudou de rota).';
+    const ul = $('jc-cen'); ul.replaceChildren();
+    cen.forEach((c, i) => { const li = el('li', '', cenTexto(c)); const b = el('button', '', '×'); b.title = 'Remover'; b.setAttribute('aria-label', 'Remover ' + cenTexto(c)); b.onclick = () => { cen.splice(i, 1); salvar(); window.amJanelas(); }; li.append(b); ul.append(li); });
+    $('jc-cen-limpar').hidden = !cen.length;
+    $('jc-sim-ativo').hidden = !cen.length;
+  }
+
+  function ligar() {
+    if (ligar.ok) return; ligar.ok = true;
+    ['jc-f-tipo', 'jc-f-barco', 'jc-f-porto'].forEach((id) => $(id).addEventListener('change', () => base && formulario(base)));
+    $('jc-f-add').addEventListener('click', () => {
+      if (!base) return; const M = getMotor(base); if (!M) return;
+      const tipo = $('jc-f-tipo').value, v = $('jc-f-barco').value;
+      const c = { tipo, v };
+      if (tipo !== 'retirar') {
+        const q = $('jc-f-quando').value; if (!q) { $('jc-f-dica').textContent = 'Informe data e hora.'; return; }
+        c.t = MO().pm(q) + (tipo === 'saida' ? 60 : 0);
+      }
+      if (tipo === 'saida') c.porto = $('jc-f-porto').value;
+      cen = cen.filter((x) => !(x.v === v && (x.tipo === tipo || tipo === 'saida' || tipo === 'retirar')));
+      cen.push(c); salvar(); window.amJanelas();
+    });
+    $('jc-cen-limpar').addEventListener('click', () => { cen = []; salvar(); window.amJanelas(); });
+    $('jc-m-ir').addEventListener('click', () => { melhor.on = true; melhor(base); });
+  }
+
+  function melhor(d) {
+    const M = getMotor(d); if (!M) return;
+    const v = $('jc-m-barco').value, porto = $('jc-m-porto').value, dias = Number($('jc-m-dias').value);
+    const ini = Math.max(MO().pm($('jc-m-de').value) + 60, M.ref - 1440);
+    const r = M.melhorSaida(cen, v, porto, ini, ini + dias * 1440);
+    const ops = r.opcoes;
+    const box = $('jc-m-chart'), tbx = $('jc-m-box');
+    const naRota = d.sim.estado.find((e) => e.v === v);
+    $('jc-m-nota').textContent = 'Travessia típica do ' + nm(v) + ' saindo de ' + porto + ': ' + hh(r.travessia.med) + ' (entre ' + hh(r.travessia.q1) + ' e ' + hh(r.travessia.q3) + ').'
+      + (naRota ? ' Atenção: o ' + nm(v) + ' já aparece na rota no último boletim (' + naRota.st.toLowerCase() + '); a simulação troca essa viagem pela nova saída.' : '')
+      + (cen.length ? ' Inclui o seu cenário (' + cen.length + ' mudança' + (cen.length > 1 ? 's' : '') + ').' : '');
+    if (!ops.length) { box.hidden = true; tbx.hidden = true; return; }
+    box.hidden = false; tbx.hidden = false;
+    // agrupa saídas consecutivas que caem na mesma atracação
+    const grupos = [];
+    ops.forEach((o) => { const g = grupos[grupos.length - 1]; if (g && g.preamar === o.preamar) { g.ate = o.saida; g.itens.push(o); } else grupos.push({ de: o.saida, ate: o.saida, atracacao: o.atracacao, preamar: o.preamar, itens: [o] }); });
+    grupos.forEach((g) => { const ult = g.itens[g.itens.length - 1]; g.espera_min = ult.espera_h; g.espera_max = g.itens[0].espera_h; g.robusta = g.itens.some((x) => x.robusta); g.cheg_de = g.itens[0].chegada; g.cheg_ate = ult.chegada; g.des = ult.desatracacao; g.motivo = ult.motivo; g.melhor = g.itens.filter((x) => x.robusta).slice(-1)[0] || ult; });
+    // uma linha por atracação possível, em ordem de data; saída recomendada = a mais tarde do grupo (menos boia, mesma atracação)
+    grupos.forEach((g) => { const rob = g.itens.filter((x) => x.robusta); const pool = rob.length ? rob : g.itens; const mn = d3.min(pool, (x) => x.espera_h); g.rec = pool.filter((x) => x.espera_h <= mn + 0.05)[0]; });
+    const top = grupos.slice(0, 8);
+    const minEsp = d3.min(top, (g) => g.rec.espera_h);
+    const melhorG = top.find((g) => g.rec.espera_h === minEsp && g.rec.robusta) || top.find((g) => g.rec.espera_h === minEsp);
+    // gráfico: tempo na boia por horário de saída
+    box.replaceChildren();
+    const W = Math.max(320, box.clientWidth), H = 200, ML = 44, MR = 10, MB = 26;
+    const x = d3.scaleLinear().domain([ops[0].saida - 30, ops[ops.length - 1].saida + 30]).range([ML, W - MR]);
+    const y = d3.scaleLinear().domain([0, Math.max(6, d3.max(ops, (o) => o.espera_h))]).nice().range([H - MB, 8]);
+    const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Tempo na boia por horário de saída');
+    y.ticks(4).forEach((t) => { svg.append('line').attr('x1', ML).attr('x2', W - MR).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', 'var(--color-border-line)'); svg.append('text').attr('x', ML - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text(t + ' h'); });
+    const bw = Math.max(1, (x(ops[0].saida + 60) - x(ops[0].saida)) - 1);
+    const tip = am.tip(box);
+    svg.append('g').selectAll('rect').data(ops).join('rect').attr('x', (o) => x(o.saida) - bw / 2).attr('width', bw).attr('y', (o) => y(o.espera_h)).attr('height', (o) => Math.max(1, y(0) - y(o.espera_h)))
+      .attr('fill', (o) => (o.robusta ? 'var(--am-green)' : 'var(--am-nav)')).attr('opacity', (o) => (o.robusta ? 0.95 : 0.6))
+      .on('mousemove', (ev, o) => { const [mx, my] = d3.pointer(ev, box); am.showTip(box, tip, [['Saída ' + dhmR(o.saida) + ' (Recife)'], ['Chega ao fundeio', dhm(MO().fm(o.chegada))], ['Atraca', dhm(MO().fm(o.atracacao))], ['Na boia', hh(Math.round(o.espera_h * 10) / 10)], ['Folga na travessia', o.robusta ? 'sim' : 'não']], mx, my); })
+      .on('mouseleave', () => { tip.hidden = true; });
+    const dias0 = []; for (let t = Math.ceil((ops[0].saida - 60) / 1440) * 1440 + 60; t <= ops[ops.length - 1].saida; t += 1440) dias0.push(t);
+    svg.append('g').selectAll('text').data(dias0).join('text').attr('x', (t) => x(t) + 3).attr('y', H - 8).attr('font-size', 11).attr('fill', 'var(--color-fg-muted)').text((t) => dhmR(t).slice(0, 9));
+    svg.append('g').selectAll('line').data(dias0).join('line').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', 8).attr('y2', H - MB).attr('stroke', 'var(--color-border-line)');
+    // tabela das melhores janelas
+    const tb = $('jc-m-tab').querySelector('tbody'); tb.replaceChildren();
+    top.forEach((g, i) => {
+      const o = g.rec;
+      const tr = el('tr'); if (g === melhorG) tr.classList.add('jc-best');
+      const c0 = td(tr, dhmR(o.saida));
+      c0.append(el('span', 'am-sub', g.de === g.ate ? 'só esse horário cai nessa maré' : 'saídas de ' + dhmR(g.de) + ' a ' + dhmR(g.ate) + ' caem na mesma maré (sair antes = mais tempo na boia)'));
+      if (i === 0) c0.append(el('span', 'am-sub', '★ atraca mais cedo'));
+      if (g === melhorG) c0.append(el('span', 'am-sub', '★ menor tempo na boia'));
+      td(tr, dhm(MO().fm(o.chegada)));
+      const a = td(tr, dhm(MO().fm(o.atracacao))); a.append(el('span', 'am-sub', o.motivo || ''));
+      td(tr, hh(Math.round(o.espera_h * 10) / 10), 'num');
+      td(tr, o.robusta ? 'Sim' : 'Não: se atrasar, perde a janela');
+      td(tr, dhm(MO().fm(o.desatracacao)));
+      const bt = el('button', 'jc-btn mini ghost', 'Usar no cenário'); bt.onclick = () => { cen = cen.filter((x) => x.v !== v); cen.push({ tipo: 'saida', v, porto, t: o.saida }); salvar(); window.amJanelas(); try { $('jc-card-sim').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+      td(tr, '').append(bt);
+      tb.append(tr);
+    });
+  }
+
   window.amJanelas = () => {
     if (window.amPage !== 'janelas') return;
     const r = dash.data('janelas_cais');
@@ -182,14 +315,17 @@
       if (r.status !== 'loading') $('jc-ref').textContent = 'Previsão das janelas ainda não disponível.';
       return;
     }
-    const d = r.data;
-    $('jc-ref').textContent = 'Previsão feita a partir do boletim de ' + dhm(d.referencia) + '. A linha laranja marca esse boletim; à direita dela tudo é previsão. Passe o mouse nas barras para ver os horários.';
-    try { tiles(d); } catch (e) { console.error(e); }
-    try { chart(d); } catch (e) { console.error(e); }
-    try { tabela(d); } catch (e) { console.error(e); }
+    const d = r.data; base = d;
+    try { ligar(); formulario(d); } catch (e) { console.error(e); }
+    let v = d; try { v = visao(d); } catch (e) { console.error(e); }
+    $('jc-ref').textContent = (v._cenario ? 'CENÁRIO SIMULADO a partir do boletim de ' : 'Previsão feita a partir do boletim de ') + dhm(d.referencia) + '. A linha laranja marca esse boletim; à direita dela tudo é previsão. Passe o mouse nas barras para ver os horários.';
+    try { tiles(v); } catch (e) { console.error(e); }
+    try { chart(v); } catch (e) { console.error(e); }
+    try { tabela(v); } catch (e) { console.error(e); }
     try { tabua(d); } catch (e) { console.error(e); }
     try { regras(d); } catch (e) { console.error(e); }
     try { acuracia(d); } catch (e) { console.error(e); }
+    if (melhor.on) try { melhor(d); } catch (e) { console.error(e); }
   };
   const prev = window.amRedraw;
   window.amRedraw = () => { if (prev) prev(); window.amJanelas(); };

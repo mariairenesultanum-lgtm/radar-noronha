@@ -365,7 +365,7 @@ def main(pasta, perfil_path, out_path):
     empresa = {f["embarcacao"]: f.get("empresa") for f in frota}
     ref = max(P(r["boletim"]) for r in situacao) if situacao else datetime.now()
     hist_ini = min((P(p["programado"]) for p in programacao if p.get("programado")), default=ref - timedelta(days=400))
-    tide_hist = Tide(hist_ini, ref + timedelta(days=12))
+    tide_hist = Tide(hist_ini, ref + timedelta(days=20))
     par = aprender(viagens, programacao, perfil, tide_hist)
     progs = programados_de(programacao, ref)
     est = estado_atual(situacao)
@@ -397,7 +397,38 @@ def main(pasta, perfil_path, out_path):
         })
     ocup = [{"embarcacao": o["v"], "classe": o["cls"], "empresa": empresa.get(o["v"]), "ini": F(o["ini"]), "fim": F(o["fim"]),
              "previsto": o["ini"] > ref} for o in occ]
+    # dados para o simulador no navegador (janelas.js refaz a mesma simulação com os cenários do usuário)
+    t0 = ref - timedelta(days=1)
+    i0 = tide_hist.i(t0)
+    n = int(timedelta(days=17) / STEP)
+    trav = collections.defaultdict(lambda: collections.defaultdict(list))
+    for vg in sorted(viagens, key=lambda x: x.get("data_ref") or ""):
+        if vg.get("travessia_h") and vg.get("origem"):
+            trav[vg["embarcacao"]][vg["origem"]].append(vg["travessia_h"])
+    travessia = {}
+    for v, por in trav.items():
+        travessia[v] = {}
+        for o, xs in por.items():
+            xs = xs[-15:]
+            travessia[v][o] = {"med": round(statistics.median(xs), 1), "q1": round(q(xs, 0.25), 1), "q3": round(q(xs, 0.75), 1), "n": len(xs)}
+    chaves = ("classe", "lo", "hi", "hmin", "sai_na_mare", "des_lo", "des_hi", "des_hmin", "dur", "dur_q1", "dur_q3")
+    sim = {
+        "ref": F(ref), "t0": F(tide_hist.ini + i0 * STEP), "passo_min": int(STEP.total_seconds() // 60),
+        "h": [round(x, 2) for x in tide_hist.h[i0:i0 + n]],
+        "dia": "".join("1" if x else "0" for x in tide_hist.dia[i0:i0 + n]),
+        "pms": [F(a) for a, h, k in tide_hist.pms if t0 - timedelta(hours=12) <= a <= t0 + timedelta(days=17, hours=12)],
+        "par": {v: {k: p[k] for k in chaves if k in p} for v, p in par.items()},
+        "travessia": travessia,
+        "estado": [{"v": e["v"], "st": e["st"], "desde": F(e["desde"]), "chegada": F(e["chegada"])} for e in est],
+        "programados": [[v, tp, F(t)] for (v, tp), t in progs.items()],
+        "capacidade": perfil.get("regras", {}).get("capacidade", 2),
+        "empresa": empresa,
+        "frota": sorted(ativos),
+        "espaco_min": int(ESPACO.total_seconds() // 60), "prep_min": int(PREP.total_seconds() // 60),
+        "horizonte_dias": HORIZONTE.days,
+    }
     data = {
+        "sim": sim,
         "gerado_em": datetime.now().strftime("%Y-%m-%dT%H:%M"),
         "referencia": F(ref), "fuso": "Hora de Noronha (UTC−2), o mesmo relógio dos boletins do porto",
         "previsoes": [dict(r, empresa=r.get("empresa") or empresa.get(r["embarcacao"])) for r in prev],
