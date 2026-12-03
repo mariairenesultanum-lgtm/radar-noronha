@@ -118,7 +118,7 @@
       if (r.proxima_janela) j.append(el('span', 'am-sub', 'próxima: ' + dhm(r.proxima_janela)));
       td(tr, r.preamar ? hm(r.preamar) + ' · ' + m(r.preamar_altura) : '—');
       const de = td(tr, dhm(r.desatracacao_prevista));
-      if (r.desatracacao_fonte) de.append(el('span', 'am-sub', r.desatracacao_fonte === 'Programado' ? 'anunciada no grupo' : r.desatracacao_fonte === 'Cenário' ? 'definida no cenário' : r.desatracacao_fonte === 'Estimativa (na maré)' ? 'permanência típica + espera da maré' : 'permanência típica'));
+      if (r.desatracacao_fonte) de.append(el('span', 'am-sub', r.desatracacao_fonte === 'Programado' ? 'anunciada no grupo' : r.desatracacao_fonte === 'Cenário' ? 'definida no cenário' : r.desatracacao_fonte === 'Estimativa (na maré)' ? 'permanência média + espera da maré' : 'permanência média'));
       td(tr, r.situacao === 'Atracado' ? 'Já no cais' : (r.motivo || '—'));
       const c = td(tr, ''); if (r.confianca) c.append(el('span', 'jc-conf ' + r.confianca, r.confianca));
       tb.append(tr);
@@ -221,7 +221,7 @@
     $('jc-f-quando-lab').textContent = tipo === 'saida' ? 'Quando (hora de Recife)' : 'Quando (hora de Noronha)';
     const v = $('jc-f-barco').value;
     const tr = v ? M.travessia(v, $('jc-f-porto').value) : null;
-    $('jc-f-dica').textContent = tipo === 'saida' && tr ? 'Travessia típica do ' + nm(v) + ' saindo de ' + $('jc-f-porto').value + ': ' + hh(tr.med) + ' (normalmente entre ' + hh(tr.q1) + ' e ' + hh(tr.q3) + (tr.n ? '' : '; sem histórico próprio, usei barcos parecidos') + '). Se o barco já estiver na rota, a nova saída substitui a atual.'
+    $('jc-f-dica').textContent = tipo === 'saida' && tr ? 'Travessia média do ' + nm(v) + ' saindo de ' + $('jc-f-porto').value + ': ' + hh(tr.med) + ' (normalmente entre ' + hh(tr.q1) + ' e ' + hh(tr.q3) + (tr.n ? '' : '; sem histórico próprio, usei barcos parecidos') + '). Se o barco já estiver na rota, a nova saída substitui a atual.'
       : tipo === 'desatracacao' ? 'Use para "o barco X vai sair do cais tal hora". Quem está atrás dele na fila é recalculado.'
       : tipo === 'atracacao' ? 'Use quando souber que o porto vai atracar um barco num horário. Ele entra na frente da fila nesse horário.'
       : 'Tira o barco da fila (por exemplo, se ele desistiu ou mudou de rota).';
@@ -258,7 +258,7 @@
     const ops = r.opcoes;
     const box = $('jc-m-chart'), tbx = $('jc-m-box');
     const naRota = d.sim.estado.find((e) => e.v === v);
-    $('jc-m-nota').textContent = 'Travessia típica do ' + nm(v) + ' saindo de ' + porto + ': ' + hh(r.travessia.med) + ' (entre ' + hh(r.travessia.q1) + ' e ' + hh(r.travessia.q3) + ').'
+    $('jc-m-nota').textContent = 'Travessia média do ' + nm(v) + ' saindo de ' + porto + ': ' + hh(r.travessia.med) + ' (entre ' + hh(r.travessia.q1) + ' e ' + hh(r.travessia.q3) + ').'
       + (naRota ? ' Atenção: o ' + nm(v) + ' já aparece na rota no último boletim (' + naRota.st.toLowerCase() + '); a simulação troca essa viagem pela nova saída.' : '')
       + (cen.length ? ' Inclui o seu cenário (' + cen.length + ' mudança' + (cen.length > 1 ? 's' : '') + ').' : '');
     if (!ops.length) { box.hidden = true; tbx.hidden = true; return; }

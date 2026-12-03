@@ -66,7 +66,7 @@
         if (st === 'Atracado') {
           const t = p.desatracacao_prevista || r.previsao;
           const prog = (p.desatracacao_fonte || r.previsao_tipo) === 'Programado';
-          linha(pr, 'Sai do cais', dhm(t), prog ? 'Programado' : 'Estimativa', !prog && p.desatracacao_fonte === 'Estimativa (na maré)' ? 'permanência típica do barco + espera da maré' : (!prog ? 'permanência típica do barco' : ''));
+          linha(pr, 'Sai do cais', dhm(t), prog ? 'Programado' : 'Estimativa', !prog && p.desatracacao_fonte === 'Estimativa (na maré)' ? 'permanência média do barco + espera da maré' : (!prog ? 'permanência média do barco' : ''));
           if (r.alerta) pr.append(el('span', 'k', ''), el('span', 'am-alert', r.alerta));
         } else if (st === 'Fundeio') {
           linha(pr, 'Atraca', p.atracacao_prevista ? dhm(p.atracacao_prevista) : (r.previsao ? dhm(r.previsao) : '—'), (p.atracacao_fonte || r.previsao_tipo) === 'Programado' ? 'Programado' : 'Estimativa', p.motivo && p.atracacao_fonte !== 'Programado' ? p.motivo : '');
