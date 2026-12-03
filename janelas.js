@@ -163,7 +163,7 @@
       td(tr, m(p.mare_min_m), 'num');
       td(tr, 'de ' + hh(p.janela_antes_h) + ' antes a ' + hh(p.janela_depois_h) + ' depois');
       td(tr, p.sai_na_mare ? 'Sim' : 'Não, sai quando termina');
-      const pe = td(tr, hh(p.permanencia_h), 'num'); pe.append(el('span', 'am-sub', hh(p.permanencia_q1_h) + ' a ' + hh(p.permanencia_q3_h)));
+      const pe = td(tr, hh(p.permanencia_media_h != null ? p.permanencia_media_h : p.permanencia_h), 'num'); pe.append(el('span', 'am-sub', 'normalmente ' + hh(p.permanencia_q1_h) + ' a ' + hh(p.permanencia_q3_h)));
       tb.append(tr);
     });
   }
@@ -221,7 +221,7 @@
     $('jc-f-quando-lab').textContent = tipo === 'saida' ? 'Quando (hora de Recife)' : 'Quando (hora de Noronha)';
     const v = $('jc-f-barco').value;
     const tr = v ? M.travessia(v, $('jc-f-porto').value) : null;
-    $('jc-f-dica').textContent = tipo === 'saida' && tr ? 'Travessia típica do ' + nm(v) + ' saindo de ' + $('jc-f-porto').value + ': ' + hh(tr.med) + ' (normalmente entre ' + hh(tr.q1) + ' e ' + hh(tr.q3) + (tr.n ? '' : '; sem histórico próprio, usei barcos parecidos') + '). Se o barco já estiver na rota, a nova saída substitui a atual.'
+    $('jc-f-dica').textContent = tipo === 'saida' && tr ? 'Travessia típica do ' + nm(v) + ' saindo de ' + $('jc-f-porto').value + ': ' + hh(tr.med) + (tr.media ? ' (média ' + hh(tr.media) + ')' : '') + ', normalmente entre ' + hh(tr.q1) + ' e ' + hh(tr.q3) + (tr.n ? '' : '; sem histórico próprio, usei barcos parecidos') + '. Se o barco já estiver na rota, a nova saída substitui a atual.'
       : tipo === 'desatracacao' ? 'Use para "o barco X vai sair do cais tal hora". Quem está atrás dele na fila é recalculado.'
       : tipo === 'atracacao' ? 'Use quando souber que o porto vai atracar um barco num horário. Ele entra na frente da fila nesse horário.'
       : 'Tira o barco da fila (por exemplo, se ele desistiu ou mudou de rota).';
@@ -258,7 +258,7 @@
     const ops = r.opcoes;
     const box = $('jc-m-chart'), tbx = $('jc-m-box');
     const naRota = d.sim.estado.find((e) => e.v === v);
-    $('jc-m-nota').textContent = 'Travessia típica do ' + nm(v) + ' saindo de ' + porto + ': ' + hh(r.travessia.med) + ' (entre ' + hh(r.travessia.q1) + ' e ' + hh(r.travessia.q3) + ').'
+    $('jc-m-nota').textContent = 'Travessia típica do ' + nm(v) + ' saindo de ' + porto + ': ' + hh(r.travessia.med) + (r.travessia.media ? ' (média ' + hh(r.travessia.media) + ')' : '') + ', normalmente entre ' + hh(r.travessia.q1) + ' e ' + hh(r.travessia.q3) + '. A simulação usa o valor típico, que acertou mais que a média nos testes.'
       + (naRota ? ' Atenção: o ' + nm(v) + ' já aparece na rota no último boletim (' + naRota.st.toLowerCase() + '); a simulação troca essa viagem pela nova saída.' : '')
       + (cen.length ? ' Inclui o seu cenário (' + cen.length + ' mudança' + (cen.length > 1 ? 's' : '') + ').' : '');
     if (!ops.length) { box.hidden = true; tbx.hidden = true; return; }

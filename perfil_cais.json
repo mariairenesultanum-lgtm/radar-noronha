@@ -1,10 +1,10 @@
 {
- "gerado_em": "2026-12-02T22:00",
+ "gerado_em": "2026-12-02T23:11",
  "periodo": [
   "2023-10-26T06:31",
-  "2026-11-27T05:44"
+  "2026-12-02T20:48"
  ],
- "boletins": 1992,
+ "boletins": 2006,
  "max_barcos_no_cais": 2,
  "regras": {
   "capacidade": 2,
@@ -17,8 +17,8 @@
    "embarcacao": "APOCALIPSE H",
    "classe": "exclusivo",
    "classe_origem": "Informado pela Além Mar",
-   "boletins_atracado": 303,
-   "boletins_sozinho": 302,
+   "boletins_atracado": 307,
+   "boletins_sozinho": 306,
    "pct_sozinho": 0.997,
    "dividiu_com": [
     {
@@ -26,7 +26,7 @@
      "boletins": 1
     }
    ],
-   "visto_atracado_ate": "2026-11-20T15:31"
+   "visto_atracado_ate": "2026-11-30T17:07"
   },
   {
    "embarcacao": "ALRO",
@@ -140,9 +140,9 @@
    "embarcacao": "PORTO VALE XXI",
    "classe": "medio",
    "classe_origem": "Histórico dos boletins",
-   "boletins_atracado": 155,
-   "boletins_sozinho": 114,
-   "pct_sozinho": 0.735,
+   "boletins_atracado": 156,
+   "boletins_sozinho": 115,
+   "pct_sozinho": 0.737,
    "dividiu_com": [
     {
      "embarcacao": "ALRO",
@@ -194,20 +194,20 @@
    "embarcacao": "ILHA F. DE NORONHA",
    "classe": "medio",
    "classe_origem": "Histórico dos boletins",
-   "boletins_atracado": 126,
-   "boletins_sozinho": 86,
-   "pct_sozinho": 0.683,
+   "boletins_atracado": 129,
+   "boletins_sozinho": 87,
+   "pct_sozinho": 0.674,
    "dividiu_com": [
     {
      "embarcacao": "ALRO",
      "boletins": 18
     },
     {
-     "embarcacao": "FAROL DAS ROCAS",
-     "boletins": 7
+     "embarcacao": "ARGONAUTA",
+     "boletins": 9
     },
     {
-     "embarcacao": "ARGONAUTA",
+     "embarcacao": "FAROL DAS ROCAS",
      "boletins": 7
     },
     {
@@ -219,7 +219,7 @@
      "boletins": 2
     }
    ],
-   "visto_atracado_ate": "2026-11-18T09:12"
+   "visto_atracado_ate": "2026-12-01T11:31"
   },
   {
    "embarcacao": "SANTA TERESA",
@@ -266,9 +266,9 @@
    "embarcacao": "ARGONAUTA",
    "classe": "pequeno",
    "classe_origem": "Histórico dos boletins",
-   "boletins_atracado": 101,
+   "boletins_atracado": 103,
    "boletins_sozinho": 22,
-   "pct_sozinho": 0.218,
+   "pct_sozinho": 0.214,
    "dividiu_com": [
     {
      "embarcacao": "LH LÁBARO",
@@ -288,7 +288,7 @@
     },
     {
      "embarcacao": "ILHA F. DE NORONHA",
-     "boletins": 7
+     "boletins": 9
     },
     {
      "embarcacao": "GIOVANNA I",
@@ -315,15 +315,15 @@
      "boletins": 1
     }
    ],
-   "visto_atracado_ate": "2026-11-18T09:12"
+   "visto_atracado_ate": "2026-12-01T11:31"
   },
   {
    "embarcacao": "NORONHA LOG",
    "classe": "medio",
    "classe_origem": "Histórico dos boletins",
-   "boletins_atracado": 82,
-   "boletins_sozinho": 58,
-   "pct_sozinho": 0.707,
+   "boletins_atracado": 85,
+   "boletins_sozinho": 61,
+   "pct_sozinho": 0.718,
    "dividiu_com": [
     {
      "embarcacao": "ALRO",
@@ -346,7 +346,7 @@
      "boletins": 1
     }
    ],
-   "visto_atracado_ate": "2026-11-19T06:01"
+   "visto_atracado_ate": "2026-12-02T20:48"
   },
   {
    "embarcacao": "AMBIPAR 440",
@@ -384,6 +384,37 @@
     }
    ],
    "visto_atracado_ate": "2026-11-03T05:15"
+  },
+  {
+   "embarcacao": "GIOVANNA I",
+   "classe": "medio",
+   "classe_origem": "Histórico dos boletins",
+   "boletins_atracado": 64,
+   "boletins_sozinho": 37,
+   "pct_sozinho": 0.578,
+   "dividiu_com": [
+    {
+     "embarcacao": "ALRO",
+     "boletins": 12
+    },
+    {
+     "embarcacao": "FAROL DAS ROCAS",
+     "boletins": 7
+    },
+    {
+     "embarcacao": "ARGONAUTA",
+     "boletins": 6
+    },
+    {
+     "embarcacao": "BURRA LEITEIRA",
+     "boletins": 1
+    },
+    {
+     "embarcacao": "DOM ISAAC XII",
+     "boletins": 1
+    }
+   ],
+   "visto_atracado_ate": "2026-11-28T17:58"
   },
   {
    "embarcacao": "FAROL DAS ROCAS",
@@ -447,37 +478,6 @@
     }
    ],
    "visto_atracado_ate": "2026-10-22T20:09"
-  },
-  {
-   "embarcacao": "GIOVANNA I",
-   "classe": "medio",
-   "classe_origem": "Histórico dos boletins",
-   "boletins_atracado": 62,
-   "boletins_sozinho": 35,
-   "pct_sozinho": 0.565,
-   "dividiu_com": [
-    {
-     "embarcacao": "ALRO",
-     "boletins": 12
-    },
-    {
-     "embarcacao": "FAROL DAS ROCAS",
-     "boletins": 7
-    },
-    {
-     "embarcacao": "ARGONAUTA",
-     "boletins": 6
-    },
-    {
-     "embarcacao": "BURRA LEITEIRA",
-     "boletins": 1
-    },
-    {
-     "embarcacao": "DOM ISAAC XII",
-     "boletins": 1
-    }
-   ],
-   "visto_atracado_ate": "2026-11-14T05:56"
   },
   {
    "embarcacao": "TOPA TUDO",
@@ -634,43 +634,43 @@
   "linhas": [
    {
     "grupo": "Manobra já anunciada no grupo",
-    "n": 79,
-    "mesma_mare": 0.97,
-    "erro_mediano_h": 0.4,
-    "base_mesma_mare": 0.65,
-    "base_erro_mediano_h": 4.6
+    "n": 87,
+    "mesma_mare": 0.98,
+    "erro_mediano_h": 1.3,
+    "base_mesma_mare": 0.62,
+    "base_erro_mediano_h": 11.1
    },
    {
     "grupo": "Atracação nas próximas 12 h",
-    "n": 157,
-    "mesma_mare": 0.5,
-    "erro_mediano_h": 7.6,
-    "base_mesma_mare": 0.28,
-    "base_erro_mediano_h": 8.4
+    "n": 158,
+    "mesma_mare": 0.42,
+    "erro_mediano_h": 18.0,
+    "base_mesma_mare": 0.3,
+    "base_erro_mediano_h": 12.6
    },
    {
     "grupo": "Entre 12 e 24 h",
-    "n": 94,
-    "mesma_mare": 0.33,
-    "erro_mediano_h": 14.3,
-    "base_mesma_mare": 0.21,
-    "base_erro_mediano_h": 18.0
+    "n": 93,
+    "mesma_mare": 0.31,
+    "erro_mediano_h": 18.1,
+    "base_mesma_mare": 0.25,
+    "base_erro_mediano_h": 17.5
    },
    {
     "grupo": "Entre 24 e 48 h",
-    "n": 294,
-    "mesma_mare": 0.35,
-    "erro_mediano_h": 15.1,
-    "base_mesma_mare": 0.2,
-    "base_erro_mediano_h": 21.2
+    "n": 301,
+    "mesma_mare": 0.38,
+    "erro_mediano_h": 21.6,
+    "base_mesma_mare": 0.22,
+    "base_erro_mediano_h": 21.3
    },
    {
     "grupo": "Mais de 48 h",
-    "n": 536,
-    "mesma_mare": 0.23,
-    "erro_mediano_h": 24.3,
+    "n": 562,
+    "mesma_mare": 0.25,
+    "erro_mediano_h": 28.0,
     "base_mesma_mare": 0.14,
-    "base_erro_mediano_h": 29.6
+    "base_erro_mediano_h": 35.0
    }
   ]
  }

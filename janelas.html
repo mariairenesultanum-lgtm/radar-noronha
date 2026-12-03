@@ -33,6 +33,17 @@
   </div>
   <div class="am-tiles" id="jc-tiles"></div>
 
+  <div class="am-card" id="jc-card-prev">
+    <h3>Previsão automática de cada barco</h3>
+    <p class="am-note"><b>Janela de maré</b> = período em que a maré permite a manobra desse barco. Se a manobra não acontecer nessa janela, a seguinte é a <b>próxima janela</b>, cerca de 12 h depois. <span class="am-pill prog">Programado</span> = anunciado no grupo.</p>
+    <div class="am-tablebox">
+      <table id="jc-tab-prev">
+        <thead><tr><th>Embarcação</th><th>Situação</th><th>Chegada ao fundeio</th><th>Atracação prevista</th><th>Janela de maré</th><th>Preamar</th><th>Desatracação prevista</th><th>Por quê</th><th>Confiança</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="am-card" id="jc-card-sim">
     <div class="am-bar" style="justify-content: space-between">
       <h3>Simular cenários</h3>
@@ -91,17 +102,6 @@
     <div class="am-chart" id="jc-chart" style="min-height: 340px"></div>
   </div>
 
-  <div class="am-card" id="jc-card-prev">
-    <h3>Previsão por embarcação</h3>
-    <p class="am-note"><b>Janela de maré</b> = período em que a maré permite a manobra desse barco. Se a manobra não acontecer nessa janela, a seguinte é a <b>próxima janela</b>, cerca de 12 h depois. <span class="am-pill prog">Programado</span> = anunciado no grupo.</p>
-    <div class="am-tablebox">
-      <table id="jc-tab-prev">
-        <thead><tr><th>Embarcação</th><th>Situação</th><th>Chegada ao fundeio</th><th>Atracação prevista</th><th>Janela de maré</th><th>Preamar</th><th>Desatracação prevista</th><th>Por quê</th><th>Confiança</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
-
   <div class="am-card" id="jc-card-tabua">
     <h3>Tábua de marés · próximos dias</h3>
     <p class="am-note" id="jc-tabua-nota">Preamares (PM) e baixa-mares (BM) no Porto de Santo Antônio, hora de Noronha.</p>
@@ -113,7 +113,7 @@
     <ul class="jc-rules" id="jc-regras"></ul>
     <div class="am-tablebox">
       <table id="jc-tab-perfis">
-        <thead><tr><th>Embarcação</th><th>No cais</th><th>Já dividiu o cais com (boletins)</th><th class="num">Maré mínima para atracar</th><th>Janela em torno da preamar</th><th>Espera a maré para sair?</th><th class="num">Permanência típica</th></tr></thead>
+        <thead><tr><th>Embarcação</th><th>No cais</th><th>Já dividiu o cais com (boletins)</th><th class="num">Maré mínima para atracar</th><th>Janela em torno da preamar</th><th>Espera a maré para sair?</th><th class="num">Permanência média</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -124,7 +124,7 @@
     <p class="am-note" id="jc-acc-nota">—</p>
     <div class="am-tablebox">
       <table id="jc-tab-acc">
-        <thead><tr><th>Situação</th><th class="num">Casos</th><th class="num">Acerta a maré (erro até 6 h)</th><th class="num">Erro típico</th><th class="num">Só pela espera média: acerta a maré</th><th class="num">Só pela espera média: erro típico</th></tr></thead>
+        <thead><tr><th>Situação</th><th class="num">Casos</th><th class="num">Acerta a maré (erro até 6 h)</th><th class="num">Erro médio</th><th class="num">Só pela espera média: acerta a maré</th><th class="num">Só pela espera média: erro médio</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>

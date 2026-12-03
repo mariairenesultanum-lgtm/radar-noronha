@@ -1,0 +1,37 @@
+<!-- AGORA NO PORTO (inserido por build_site.py) -->
+<style>
+  #card-manobras, #card-mapa, #card-ais, #card-proximos { display: none !important; }
+  .ag-cais { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-body); }
+  .ag-vagas { display: inline-flex; gap: 4px; }
+  .ag-vaga { width: 30px; height: 14px; border-radius: 3px; border: 1px solid var(--color-border-line); background: transparent; }
+  .ag-vaga.on { background: var(--am-green); border-color: var(--am-green); }
+  .ag-vaga.excl { background: var(--am-orange); border-color: var(--am-orange); }
+  .ag-cols { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+  .ag-col h4 { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-body); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .ag-col h4 .n { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.4em; }
+  .ag-list { display: grid; gap: var(--cds-gap-sm); }
+  .ag-item { border: 1px solid var(--color-border-line); border-left: 4px solid var(--c, var(--color-border-line)); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: grid; gap: 3px; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ag-item.am { background: var(--am-green-soft); }
+  .ag-item .nm { font-size: var(--cds-font-size-body); font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ag-item .k { color: var(--color-fg-muted); }
+  .ag-item .prox { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin-top: 3px; }
+  .ag-item .prox b { font-weight: 600; }
+  .ag-item .why { color: var(--color-fg-muted); font-size: 11px; }
+  .ag-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-sm) 0; }
+  .ag-tag { font-size: 10.5px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); font-weight: 500; }
+  .ag-tag.prog { border-color: var(--am-orange); color: var(--am-orange); }
+  .ag-tag.msg { border-color: var(--am-green); color: var(--am-green); }
+</style>
+<div class="am-card am-hero" id="card-agora">
+  <div class="am-bar" style="justify-content: space-between">
+    <h3>Agora no Porto de Santo Antônio</h3>
+    <span class="am-note" id="ag-ref">—</span>
+  </div>
+  <div class="ag-cais" id="ag-cais"></div>
+  <div class="ag-cols">
+    <div class="ag-col"><h4><i class="am-dot" style="background: var(--am-green)"></i>No cais <span class="n" id="ag-n-atr">—</span></h4><div class="ag-list" id="ag-atr"></div></div>
+    <div class="ag-col"><h4><i class="am-dot" style="background: var(--color-warn)"></i>No fundeio (boia) <span class="n" id="ag-n-fun">—</span></h4><div class="ag-list" id="ag-fun"></div></div>
+    <div class="ag-col"><h4><i class="am-dot" style="background: var(--am-nav)"></i>Navegando para Noronha <span class="n" id="ag-n-nav">—</span></h4><div class="ag-list" id="ag-nav"></div></div>
+  </div>
+  <p class="am-note">Horários em hora de Noronha (1 h a mais que Recife), como nos boletins. <b>Programado</b> = anunciado no grupo. <b>Estimativa</b> = calculada pelo histórico, pela fila, pelas regras do cais, pela maré e pela luz do dia; o detalhe está na aba <a href="#janelas" id="ag-link-janelas">Janelas do cais</a>.</p>
+</div>

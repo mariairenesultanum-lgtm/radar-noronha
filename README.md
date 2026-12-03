@@ -10,3 +10,10 @@ A aba **Janelas do cais** prevê atracações e desatracações no Porto de Sant
 - a permanência típica e a janela de maré de cada barco, recalculadas a cada atualização a partir de `viagens.json` e `programacao.json`.
 
 `build_site.py` roda `janelas.py` sozinho e grava `janelas_cais.json`. O simulador de cenários e o "melhor horário de saída" rodam no navegador (`janelas_sim.js`, mesma lógica de `janelas.py`); os cenários ficam só no navegador de quem os criou. Horários em hora de Noronha (UTC−2), o relógio dos boletins.
+
+## Página e pipeline
+
+- `pagina.html` é a página do Radar mantida aqui; `build_site.py` usa ela no lugar da página que vier como argumento.
+- `pipeline/` tem a mesma leitura da conversa usada na Central de Operações: `bash pipeline/run.sh _chat.txt central.json saida/` e depois `python3 -I build_site.py pagina.html saida/ . "DD/MM/AA HH:MM"`.
+  `eventos.py` lê as mensagens soltas do porto, comandantes e agências (atracou, saiu do cais, fundeou, saiu de Recife/Natal).
+- Médias que aparecem no painel deixam de fora valores impossíveis (`excluido_da_media` em `viagens.json`); as previsões usam o valor típico (mediana), que acertou mais nos testes.

@@ -65,6 +65,7 @@
   .am-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; white-space: nowrap; }
   .am-pill.nav { color: var(--am-nav); } .am-pill.fun { color: var(--color-warn); } .am-pill.atr { color: var(--am-green); }
   .am-pill.est { color: var(--color-fg-muted); border-style: dashed; } .am-pill.prog { color: var(--am-orange); } .am-pill.ok { color: var(--am-green); } .am-pill.none { color: var(--color-fg-muted); }
+  .am-excl { color: var(--color-fg-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
   .am-alert { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
   .am-sub { display: block; color: var(--color-fg-muted); font-size: 11px; white-space: normal; }
 
@@ -196,15 +197,16 @@
     <aside class="am-side">
       <nav class="am-nav" role="tablist" aria-label="Seções">
         <button role="tab" id="nav-visao" data-page="visao" aria-selected="true">Visão geral</button>
-        <button role="tab" id="nav-programacao" data-page="programacao" aria-selected="false">Programação portuária</button>
         <button role="tab" id="nav-janelas" data-page="janelas" aria-selected="false">Janelas do cais</button>
+        
         <button role="tab" id="nav-desempenho" data-page="desempenho" aria-selected="false">Desempenho</button>
         <button role="tab" id="nav-barco" data-page="barco" aria-selected="false">Por embarcação</button>
         <button role="tab" id="nav-viagens" data-page="viagens" aria-selected="false">Histórico de viagens</button>
+        <button role="tab" id="nav-programacao" data-page="programacao" aria-selected="false">Programação portuária</button>
         <button role="tab" id="nav-cadastro" data-page="cadastro" aria-selected="false">Cadastro da frota</button>
         <button role="tab" id="nav-metodo" data-page="metodo" aria-selected="false">Como funciona</button>
       </nav>
-      <p class="am-sidenote">Os números marcados <b>Mediana</b> mostram o valor típico. Os marcados <b>Total</b> somam o período. Os marcados <b>Agora</b> vêm do último boletim.</p>
+      <p class="am-sidenote">Os números marcados <b>Média</b> são a média simples das viagens do período. Os marcados <b>Total</b> somam o período. Os marcados <b>Agora</b> vêm do último boletim.</p>
     </aside>
 
     <main>
@@ -217,6 +219,44 @@
           <div class="am-tile"><span class="am-tag now">Previsão</span><span class="lab">Chegadas previstas nas próximas 24 h</span><span class="val" data-source="resumo" data-field="chegadas_24h">—</span></div>
           <div class="am-tile hl"><span class="am-tag now">Agora</span><span class="lab">Barcos Além Mar na rota</span><span class="val" data-source="resumo" data-field="alemmar_na_rota">—</span></div>
         </div>
+
+        <!-- AGORA NO PORTO (inserido por build_site.py) -->
+<style>
+  #card-manobras, #card-mapa, #card-ais, #card-proximos { display: none !important; }
+  .ag-cais { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-body); }
+  .ag-vagas { display: inline-flex; gap: 4px; }
+  .ag-vaga { width: 30px; height: 14px; border-radius: 3px; border: 1px solid var(--color-border-line); background: transparent; }
+  .ag-vaga.on { background: var(--am-green); border-color: var(--am-green); }
+  .ag-vaga.excl { background: var(--am-orange); border-color: var(--am-orange); }
+  .ag-cols { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start; }
+  .ag-col h4 { margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-body); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .ag-col h4 .n { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.4em; }
+  .ag-list { display: grid; gap: var(--cds-gap-sm); }
+  .ag-item { border: 1px solid var(--color-border-line); border-left: 4px solid var(--c, var(--color-border-line)); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: grid; gap: 3px; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ag-item.am { background: var(--am-green-soft); }
+  .ag-item .nm { font-size: var(--cds-font-size-body); font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ag-item .k { color: var(--color-fg-muted); }
+  .ag-item .prox { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin-top: 3px; }
+  .ag-item .prox b { font-weight: 600; }
+  .ag-item .why { color: var(--color-fg-muted); font-size: 11px; }
+  .ag-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-sm) 0; }
+  .ag-tag { font-size: 10.5px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); font-weight: 500; }
+  .ag-tag.prog { border-color: var(--am-orange); color: var(--am-orange); }
+  .ag-tag.msg { border-color: var(--am-green); color: var(--am-green); }
+</style>
+<div class="am-card am-hero" id="card-agora">
+  <div class="am-bar" style="justify-content: space-between">
+    <h3>Agora no Porto de Santo Antônio</h3>
+    <span class="am-note" id="ag-ref">—</span>
+  </div>
+  <div class="ag-cais" id="ag-cais"></div>
+  <div class="ag-cols">
+    <div class="ag-col"><h4><i class="am-dot" style="background: var(--am-green)"></i>No cais <span class="n" id="ag-n-atr">—</span></h4><div class="ag-list" id="ag-atr"></div></div>
+    <div class="ag-col"><h4><i class="am-dot" style="background: var(--color-warn)"></i>No fundeio (boia) <span class="n" id="ag-n-fun">—</span></h4><div class="ag-list" id="ag-fun"></div></div>
+    <div class="ag-col"><h4><i class="am-dot" style="background: var(--am-nav)"></i>Navegando para Noronha <span class="n" id="ag-n-nav">—</span></h4><div class="ag-list" id="ag-nav"></div></div>
+  </div>
+  <p class="am-note">Horários em hora de Noronha (1 h a mais que Recife), como nos boletins. <b>Programado</b> = anunciado no grupo. <b>Estimativa</b> = calculada pelo histórico, pela fila, pelas regras do cais, pela maré e pela luz do dia; o detalhe está na aba <a href="#janelas" id="ag-link-janelas">Janelas do cais</a>.</p>
+</div>
 
         <div class="am-card am-hero" id="card-manobras">
           <div class="am-bar" style="justify-content: space-between">
@@ -310,7 +350,7 @@
         </div>
         <div class="am-tiles">
           <div class="am-tile"><span class="am-tag">Percentual</span><span class="lab">Cumpridas com até 1 h de diferença</span><span class="val" data-source="kpi" data-field="pontualidade">—</span><span class="dlt" data-source="kpi" data-field="d_pontualidade">—</span><span class="def" data-source="kpi" data-field="n_prog">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Diferença típica, real × programado</span><span class="val" data-source="kpi" data-field="desvio_prog_mediano">—</span><span class="def">Positivo é atraso; negativo, adiantado.</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Diferença típica, real × programado</span><span class="val" data-source="kpi" data-field="desvio_prog_mediano">—</span><span class="def">Positivo é atraso; negativo, adiantado.</span></div>
           <div class="am-tile"><span class="am-tag sum">Total</span><span class="lab">Programações com horário alterado</span><span class="val" data-source="kpi" data-field="prog_alteradas">—</span><span class="def">Anúncios refeitos com novo horário.</span></div>
         </div>
         <div class="am-card" id="card-prog">
@@ -378,6 +418,17 @@
   </div>
   <div class="am-tiles" id="jc-tiles"></div>
 
+  <div class="am-card" id="jc-card-prev">
+    <h3>Previsão automática de cada barco</h3>
+    <p class="am-note"><b>Janela de maré</b> = período em que a maré permite a manobra desse barco. Se a manobra não acontecer nessa janela, a seguinte é a <b>próxima janela</b>, cerca de 12 h depois. <span class="am-pill prog">Programado</span> = anunciado no grupo.</p>
+    <div class="am-tablebox">
+      <table id="jc-tab-prev">
+        <thead><tr><th>Embarcação</th><th>Situação</th><th>Chegada ao fundeio</th><th>Atracação prevista</th><th>Janela de maré</th><th>Preamar</th><th>Desatracação prevista</th><th>Por quê</th><th>Confiança</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="am-card" id="jc-card-sim">
     <div class="am-bar" style="justify-content: space-between">
       <h3>Simular cenários</h3>
@@ -436,17 +487,6 @@
     <div class="am-chart" id="jc-chart" style="min-height: 340px"></div>
   </div>
 
-  <div class="am-card" id="jc-card-prev">
-    <h3>Previsão por embarcação</h3>
-    <p class="am-note"><b>Janela de maré</b> = período em que a maré permite a manobra desse barco. Se a manobra não acontecer nessa janela, a seguinte é a <b>próxima janela</b>, cerca de 12 h depois. <span class="am-pill prog">Programado</span> = anunciado no grupo.</p>
-    <div class="am-tablebox">
-      <table id="jc-tab-prev">
-        <thead><tr><th>Embarcação</th><th>Situação</th><th>Chegada ao fundeio</th><th>Atracação prevista</th><th>Janela de maré</th><th>Preamar</th><th>Desatracação prevista</th><th>Por quê</th><th>Confiança</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </div>
-
   <div class="am-card" id="jc-card-tabua">
     <h3>Tábua de marés · próximos dias</h3>
     <p class="am-note" id="jc-tabua-nota">Preamares (PM) e baixa-mares (BM) no Porto de Santo Antônio, hora de Noronha.</p>
@@ -458,7 +498,7 @@
     <ul class="jc-rules" id="jc-regras"></ul>
     <div class="am-tablebox">
       <table id="jc-tab-perfis">
-        <thead><tr><th>Embarcação</th><th>No cais</th><th>Já dividiu o cais com (boletins)</th><th class="num">Maré mínima para atracar</th><th>Janela em torno da preamar</th><th>Espera a maré para sair?</th><th class="num">Permanência típica</th></tr></thead>
+        <thead><tr><th>Embarcação</th><th>No cais</th><th>Já dividiu o cais com (boletins)</th><th class="num">Maré mínima para atracar</th><th>Janela em torno da preamar</th><th>Espera a maré para sair?</th><th class="num">Permanência média</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -469,7 +509,7 @@
     <p class="am-note" id="jc-acc-nota">—</p>
     <div class="am-tablebox">
       <table id="jc-tab-acc">
-        <thead><tr><th>Situação</th><th class="num">Casos</th><th class="num">Acerta a maré (erro até 6 h)</th><th class="num">Erro típico</th><th class="num">Só pela espera média: acerta a maré</th><th class="num">Só pela espera média: erro típico</th></tr></thead>
+        <thead><tr><th>Situação</th><th class="num">Casos</th><th class="num">Acerta a maré (erro até 6 h)</th><th class="num">Erro médio</th><th class="num">Só pela espera média: acerta a maré</th><th class="num">Só pela espera média: erro médio</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -492,10 +532,10 @@
         <p class="am-note" id="periodo-nota">—</p>
         <div class="am-tiles" id="kpis">
           <div class="am-tile"><span class="am-tag sum">Total no período</span><span class="lab">Viagens concluídas a Noronha</span><span class="val" data-source="kpi" data-field="viagens">—</span><span class="dlt" data-source="kpi" data-field="d_viagens">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Travessia</span><span class="val" data-source="kpi" data-field="travessia_mediana">—</span><span class="dlt" data-source="kpi" data-field="d_travessia">—</span><span class="def" data-source="kpi" data-field="n_trav">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Espera no fundeio</span><span class="val" data-source="kpi" data-field="espera_mediana">—</span><span class="dlt" data-source="kpi" data-field="d_espera">—</span><span class="def" data-source="kpi" data-field="n_esp">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Tempo atracado</span><span class="val" data-source="kpi" data-field="atracado_mediano">—</span><span class="dlt" data-source="kpi" data-field="d_atracado">—</span><span class="def" data-source="kpi" data-field="n_atr">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Permanência total em Noronha</span><span class="val" data-source="kpi" data-field="permanencia_mediana">—</span><span class="dlt" data-source="kpi" data-field="d_permanencia">—</span><span class="def">Da chegada ao fundeio até desatracar.</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Travessia</span><span class="val" data-source="kpi" data-field="travessia_mediana">—</span><span class="dlt" data-source="kpi" data-field="d_travessia">—</span><span class="def" data-source="kpi" data-field="n_trav">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Espera no fundeio</span><span class="val" data-source="kpi" data-field="espera_mediana">—</span><span class="dlt" data-source="kpi" data-field="d_espera">—</span><span class="def" data-source="kpi" data-field="n_esp">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Tempo atracado</span><span class="val" data-source="kpi" data-field="atracado_mediano">—</span><span class="dlt" data-source="kpi" data-field="d_atracado">—</span><span class="def" data-source="kpi" data-field="n_atr">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Permanência total em Noronha</span><span class="val" data-source="kpi" data-field="permanencia_mediana">—</span><span class="dlt" data-source="kpi" data-field="d_permanencia">—</span><span class="def">Da chegada ao fundeio até desatracar.</span></div>
           <div class="am-tile"><span class="am-tag">Média diária</span><span class="lab">Fila no fundeio</span><span class="val" data-source="kpi" data-field="fila_media">—</span><span class="dlt" data-source="kpi" data-field="d_fila">—</span><span class="def">Todos os barcos da rota.</span></div>
           <div class="am-tile"><span class="am-tag">Percentual</span><span class="lab">Chegadas dentro da previsão (± 6 h)</span><span class="val" data-source="kpi" data-field="acerto_previsao">—</span><span class="dlt" data-source="kpi" data-field="d_acerto">—</span><span class="def" data-source="kpi" data-field="n_prev">—</span></div>
         </div>
@@ -508,10 +548,10 @@
               <thead><tr>
                 <th data-field="grupo">Grupo</th>
                 <th class="num" data-field="viagens">Viagens <span class="am-sub">total</span></th>
-                <th class="num" data-field="travessia_mediana">Travessia <span class="am-sub">mediana</span></th>
-                <th class="num" data-field="espera_mediana">Espera fundeio <span class="am-sub">mediana</span></th>
-                <th class="num" data-field="atracado_mediano">Atracado <span class="am-sub">mediana</span></th>
-                <th class="num" data-field="permanencia_mediana">Permanência <span class="am-sub">mediana</span></th>
+                <th class="num" data-field="travessia_mediana">Travessia <span class="am-sub">média</span></th>
+                <th class="num" data-field="espera_mediana">Espera fundeio <span class="am-sub">média</span></th>
+                <th class="num" data-field="atracado_mediano">Atracado <span class="am-sub">média</span></th>
+                <th class="num" data-field="permanencia_mediana">Permanência <span class="am-sub">média</span></th>
                 <th class="num" data-field="acerto_previsao">Previsão ± 6 h <span class="am-sub">%</span></th>
                 <th class="num" data-field="pontualidade">Programação ± 1 h <span class="am-sub">%</span></th>
               </tr></thead>
@@ -529,7 +569,7 @@
           </div>
           <div class="am-card" id="card-espera">
             <h3>Espera no fundeio por mês</h3>
-            <p class="am-note">Mediana mensal, em horas, de todos os barcos acompanhados. Últimos 24 meses.</p>
+            <p class="am-note">Média mensal, em horas, de todos os barcos acompanhados. Últimos 24 meses.</p>
             <div class="am-chart dash-skeleton" id="chart-espera" data-source="mensal"></div>
           </div>
         </div>
@@ -542,10 +582,10 @@
               <thead><tr>
                 <th data-field="embarcacao"><button data-sort="embarcacao">Embarcação</button></th>
                 <th class="num" data-field="viagens"><button data-sort="viagens">Viagens</button> <span class="am-sub">total</span></th>
-                <th class="num" data-field="travessia_mediana"><button data-sort="travessia_mediana">Travessia</button> <span class="am-sub">mediana</span></th>
-                <th class="num" data-field="espera_mediana"><button data-sort="espera_mediana">Espera</button> <span class="am-sub">mediana</span></th>
-                <th class="num" data-field="atracado_mediano"><button data-sort="atracado_mediano">Atracado</button> <span class="am-sub">mediana</span></th>
-                <th class="num" data-field="intervalo_mediano_dias"><button data-sort="intervalo_mediano_dias">Intervalo entre viagens</button> <span class="am-sub">mediana</span></th>
+                <th class="num" data-field="travessia_mediana"><button data-sort="travessia_mediana">Travessia</button> <span class="am-sub">média</span></th>
+                <th class="num" data-field="espera_mediana"><button data-sort="espera_mediana">Espera</button> <span class="am-sub">média</span></th>
+                <th class="num" data-field="atracado_mediano"><button data-sort="atracado_mediano">Atracado</button> <span class="am-sub">média</span></th>
+                <th class="num" data-field="intervalo_mediano_dias"><button data-sort="intervalo_mediano_dias">Intervalo entre viagens</button> <span class="am-sub">média</span></th>
                 <th class="num" data-field="acerto_previsao"><button data-sort="acerto_previsao">Previsão ± 6 h</button></th>
                 <th data-field="ultima_chegada"><button data-sort="ultima_chegada">Última chegada</button></th>
               </tr></thead>
@@ -567,10 +607,10 @@
         <p class="am-note" id="barco-nota">—</p>
         <div class="am-tiles" id="barco-kpis">
           <div class="am-tile"><span class="am-tag sum">Total no período</span><span class="lab">Viagens</span><span class="val" data-source="frota_kpi" data-field="viagens">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Travessia</span><span class="val" data-source="frota_kpi" data-field="travessia_mediana">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Espera no fundeio</span><span class="val" data-source="frota_kpi" data-field="espera_mediana">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Tempo atracado</span><span class="val" data-source="frota_kpi" data-field="atracado_mediano">—</span></div>
-          <div class="am-tile"><span class="am-tag">Mediana</span><span class="lab">Intervalo entre viagens</span><span class="val" data-source="frota_kpi" data-field="intervalo_mediano_dias">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Travessia</span><span class="val" data-source="frota_kpi" data-field="travessia_mediana">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Espera no fundeio</span><span class="val" data-source="frota_kpi" data-field="espera_mediana">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Tempo atracado</span><span class="val" data-source="frota_kpi" data-field="atracado_mediano">—</span></div>
+          <div class="am-tile"><span class="am-tag">Média</span><span class="lab">Intervalo entre viagens</span><span class="val" data-source="frota_kpi" data-field="intervalo_mediano_dias">—</span></div>
           <div class="am-tile"><span class="am-tag">Percentual</span><span class="lab">Chegadas dentro da previsão</span><span class="val" data-source="frota_kpi" data-field="acerto_previsao">—</span></div>
         </div>
         <div class="am-card" id="card-barco-hist">
@@ -605,7 +645,7 @@
             <h3>Histórico de viagens</h3>
             <input class="am-input" id="busca-viagens" type="search" placeholder="Buscar barco, origem ou data" aria-label="Buscar viagens">
           </div>
-          <p class="am-note">Uma linha por ida a Noronha. "~" marca desatracação estimada pelos boletins; campos vazios são etapas que o boletim não informou. Segue o modo Toda a rota / Frota Além Mar.</p>
+          <p class="am-note">Uma linha por ida a Noronha. "~" marca desatracação estimada pelos boletins; valores riscados com * ficaram fora das médias (ver lista abaixo); campos vazios são etapas que o boletim não informou. Segue o modo Toda a rota / Frota Além Mar.</p>
           <div class="am-tablebox">
             <table id="tab-viagens" data-source="viagens" data-row-key="id">
               <thead><tr>
@@ -623,6 +663,25 @@
             </table>
           </div>
         </div>
+        <div class="am-card" id="card-excluidos">
+          <h3>Valores deixados fora das médias</h3>
+          <p class="am-note">Registros impossíveis ou muito fora do padrão do próprio barco, que quase sempre são erro de digitação no boletim ou de leitura da conversa. Eles continuam no histórico (riscados e com *), mas não entram nas médias. Travessia: mais rápida que 65% ou mais lenta que 180% do normal do barco saindo do mesmo porto. Tempo atracado: mais de 30 h acima do normal. Espera e permanência: mais de 5 dias acima do normal. Se algum destes estiver certo, avise para voltar a contar.</p>
+          <div class="am-tablebox" style="max-height: 22rem">
+            <table id="tab-excluidos"><thead><tr><th>Chegada</th><th>Embarcação</th><th>Origem</th><th>Por que ficou fora</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <script>
+        (() => {
+          const draw = () => {
+            const s = dash.data('viagens'); const tb = document.querySelector('#tab-excluidos tbody'); if (!tb || s.status !== 'ok') return;
+            tb.replaceChildren();
+            const rs = s.data.filter((r) => (r.excluido_da_media || []).length).sort((a, b) => (a.data_ref < b.data_ref ? 1 : -1));
+            rs.forEach((r) => { const tr = document.createElement('tr'); tr.append(am.el('td', '', am.day ? am.day(r.data_ref) : r.data_ref)); am.nameCell(tr, r); tr.append(am.el('td', '', r.origem), am.el('td', '', (r.motivo_exclusao || []).join('; '))); tb.append(tr); });
+            if (!rs.length) { const tr = document.createElement('tr'); const c = am.el('td', '', 'Nenhum valor excluído.'); c.colSpan = 4; tr.append(c); tb.append(tr); }
+          };
+          dash.onData(draw);
+        })();
+        </script>
       </section>
 
       <!-- CADASTRO -->
@@ -655,13 +714,13 @@
           <div class="am-method">
             <h4>Fonte</h4>
             <p>Conversa exportada do grupo de WhatsApp Navios Noronha, de outubro de 2023 até o último boletim. Os boletins "Rota Recife/Natal/Noronha" dizem quem está navegando, no fundeio e atracado. Os alertas "Atenção – Desatracação/Atracação" dão a programação de manobras. Mensagens pessoais não aparecem no painel.</p>
-            <h4>Média, mediana e total</h4>
-            <p><b>Mediana</b> é o valor do meio quando todas as viagens são colocadas em ordem: metade foi mais rápida, metade mais lenta. Usamos mediana nos tempos porque um boletim mal digitado não a distorce, ao contrário da média. <b>Média diária</b> aparece só na fila do fundeio. <b>Total</b> soma o período. <b>Percentual</b> é a parte das viagens que cumpriu a condição. Cada indicador traz a etiqueta correspondente.</p>
+            <h4>Média e total</h4>
+            <p><b>Média</b> é a soma dos tempos dividida pelo número de viagens do período. Antes de calcular, ficam de fora só os registros impossíveis (travessia fora de 12–72 h, espera acima de 10 dias, tempo atracado fora de 1–72 h), que costumam ser erro de digitação no boletim. Ao lado de cada indicador aparece a base (quantas viagens entraram na conta): com poucas viagens, a média muda muito de um período para outro. <b>Total</b> soma o período. <b>Percentual</b> é a parte das viagens que cumpriu a condição.</p>
             <h4>Etapas de cada viagem</h4>
-            <p>Saída do continente vem da lista "Navegando"; chegada, do "Fundeio" (quem atraca direto tem espera zero); atracação, do "Atracado". Desatracação vem de mensagens como "suspendeu do Porto Santo Antônio" ou, sem mensagem, é estimada entre o último boletim em que o barco aparece atracado e o primeiro em que some. Valores fora do plausível ficam de fora: travessia fora de 12–72 h, espera acima de 10 dias, tempo atracado fora de 1–120 h. Com menos de 3 viagens no período o painel mostra "Dados insuficientes".</p>
+            <p>Os boletins "Rota Recife/Natal/Noronha" dão a lista de quem está navegando, no fundeio e atracado. Além deles, o painel lê as mensagens soltas da conversa: o porto ("NAVIO X ATRACADO / SAINDO DO PORTO DE SANTO ANTÔNIO"), os comandantes e as agências ("fundeado em Noronha", "desatracou do porto do Recife às 15:15", "suspendeu do porto"). Quando há mensagem, ela vale mais que o boletim, porque o boletim às vezes repete o horário de outro barco. Sem mensagem, a saída do cais usa o horário anunciado no alerta de desatracação e, se nem isso houver, é estimada entre o último boletim com o barco atracado e o primeiro sem ele. Se o barco sai e volta a atracar (swell, por exemplo), conta a última permanência contínua.</p>
             <h4>Previsões</h4>
-            <p>Chegada: hora de saída mais a mediana das últimas 15 travessias daquele barco saindo do mesmo porto (ou de qualquer porto, se houver poucas; ou da rota, se o barco tiver menos de 3). A janela vai do 1º ao 3º quartil dessas travessias. Atracação de quem está no fundeio: hora programada no grupo, se houver; senão, chegada mais a mediana de espera dos últimos 30 dias. Desatracação: programação do grupo ou mediana do tempo atracado das últimas 10 operações do barco.</p>
-            <p>"Chegadas dentro da previsão" testa esse método no passado: para cada viagem, comparamos a travessia real com a mediana das 15 anteriores do mesmo barco e contamos as que ficaram a até 6 h.</p>
+            <p>Chegada: hora de saída mais a média das últimas 15 travessias daquele barco saindo do mesmo porto (ou de qualquer porto, se houver poucas). A janela vai do 1º ao 3º quartil dessas travessias. Atracação e desatracação: horário anunciado no grupo, se houver; senão, a simulação da aba Janelas do cais, que considera a fila, quem pode dividir o cais, a maré de cada barco, a luz do dia e a permanência média de cada barco.</p>
+            <p>"Chegadas dentro da previsão" testa esse método no passado: para cada viagem, comparamos a travessia real com a média das 15 anteriores do mesmo barco e contamos as que ficaram a até 6 h.</p>
             <h4>Atualização automática</h4>
             <p>Um administrador importa a conversa exportada do grupo (sem mídia) na Central de Operações. A equipe operacional registra lá eventos e programações que ainda não estão no grupo. A cada 4 horas, das 06:38 às 22:38, uma automação lê a última importação, os registros e o cadastro da frota, refaz as viagens e atualiza este painel. Registros da equipe posteriores ao último boletim mudam a situação dos barcos e aparecem marcados como "registro da equipe".</p>
             <h4>Acesso e privacidade</h4>
@@ -701,7 +760,7 @@ dash.calc('kpi', {
   title: 'Indicadores por período',
   description: 'Por período e grupo (toda a rota, Além Mar, outras): viagens (total), medianas de travessia, espera, tempo atracado e permanência, fila média diária, acerto da previsão (± 6 h) e cumprimento da programação (± 1 h), com variação contra o período anterior.',
   fn: (viagens, fila_diaria, programacao) => {
-    const med = (a) => { const s = a.filter((x) => x != null).map(Number).sort((x, y) => x - y); if (s.length < 3) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const med = (a) => { const s = a.filter((x) => x != null && !isNaN(x)).map(Number); if (!s.length) return null; return s.reduce((x, y) => x + y, 0) / s.length; };
     const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
     const anchor = viagens.reduce((m, r) => (r.data_ref > m ? r.data_ref : m), '');
     const shift = (iso, days) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - days); return d.toISOString().slice(0, 10); };
@@ -721,7 +780,7 @@ dash.calc('kpi', {
       const pv = v.filter((r) => r.erro_previsao_h != null);
       const pg = programacao.filter((r) => r.dia > from && r.dia <= to && r.desvio_h != null && grp(g)(r));
       const pa = programacao.filter((r) => r.dia > from && r.dia <= to && grp(g)(r));
-      const val = (k) => v.map((r) => r[k]).filter((x) => x != null);
+      const val = (k) => v.filter((r) => !(r.excluido_da_media || []).includes(k)).map((r) => r[k]).filter((x) => x != null);
       return {
         viagens: v.length,
         travessia_mediana: r1(med(val('travessia_h'))), n_trav: val('travessia_h').length,
@@ -755,7 +814,7 @@ dash.calc('mensal', {
   title: 'Viagens e espera por mês',
   description: 'Por mês: chegadas a Noronha da frota Além Mar e das outras operadoras (totais) e mediana da espera no fundeio.',
   fn: (viagens) => {
-    const med = (a) => { const s = a.filter((x) => x != null).map(Number).sort((x, y) => x - y); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const med = (a) => { const s = a.filter((x) => x != null && !isNaN(x)).map(Number); if (!s.length) return null; return s.reduce((x, y) => x + y, 0) / s.length; };
     const by = new Map();
     for (const r of viagens) {
       if (!(r.chegada_fundeio || r.atracacao)) continue;
@@ -765,7 +824,7 @@ dash.calc('mensal', {
     }
     return [...by.keys()].sort().map((k) => {
       const rs = by.get(k);
-      const e = med(rs.map((r) => r.espera_fundeio_h));
+      const e = med(rs.filter((r) => !(r.excluido_da_media || []).includes('espera_fundeio_h')).map((r) => r.espera_fundeio_h));
       const am = rs.filter((r) => r.empresa === 'Além Mar').length;
       return { mes: k, viagens_total: rs.length, viagens_alemmar: am, viagens_outras: rs.length - am, espera_mediana: e == null ? null : Math.round(e * 10) / 10 };
     });
@@ -777,7 +836,7 @@ dash.calc('frota_kpi', {
   title: 'Indicadores por embarcação',
   description: 'Por barco e período: viagens (total), medianas de travessia, espera, tempo atracado e intervalo entre viagens, acerto da previsão (± 6 h) e última chegada.',
   fn: (viagens) => {
-    const med = (a) => { const s = a.filter((x) => x != null).map(Number).sort((x, y) => x - y); if (s.length < 3) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const med = (a) => { const s = a.filter((x) => x != null && !isNaN(x)).map(Number); if (!s.length) return null; return s.reduce((x, y) => x + y, 0) / s.length; }; const ok = (rs, k) => rs.filter((r) => !(r.excluido_da_media || []).includes(k)).map((r) => r[k]);
     const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
     const anchor = viagens.reduce((m, r) => (r.data_ref > m ? r.data_ref : m), '');
     const shift = (iso, days) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - days); return d.toISOString().slice(0, 10); };
@@ -794,8 +853,8 @@ dash.calc('frota_kpi', {
         for (let i = 1; i < all.length; i++) if (all[i].data_ref > from) gaps.push((new Date(all[i].data_ref) - new Date(all[i - 1].data_ref)) / 864e5);
         const pv = rs.filter((r) => r.erro_previsao_h != null);
         out.push({ periodo: p, embarcacao: b, empresa: all.length ? all[0].empresa : (viagens.find((r) => r.embarcacao === b) || {}).empresa,
-          viagens: rs.length, travessia_mediana: r1(med(rs.map((r) => r.travessia_h))), espera_mediana: r1(med(rs.map((r) => r.espera_fundeio_h))),
-          atracado_mediano: r1(med(rs.map((r) => r.tempo_atracado_h))), intervalo_mediano_dias: r1(med(gaps.filter((g) => g < 60))),
+          viagens: rs.length, travessia_mediana: r1(med(ok(rs, 'travessia_h'))), espera_mediana: r1(med(ok(rs, 'espera_fundeio_h'))),
+          atracado_mediano: r1(med(ok(rs, 'tempo_atracado_h'))), intervalo_mediano_dias: r1(med(gaps.filter((g) => g < 60))),
           acerto_previsao: pv.length >= 3 ? Math.round((pv.filter((r) => Math.abs(r.erro_previsao_h) <= 6).length / pv.length) * 1000) / 1000 : null,
           ultima_chegada: rs.map((r) => r.atracacao || r.chegada_fundeio).filter(Boolean).sort().pop() || null });
       }
@@ -821,7 +880,7 @@ am.nome = (s) => s.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpp
 am.cls = { Navegando: 'nav', Fundeio: 'fun', Atracado: 'atr' };
 am.isAM = (r) => r.empresa === 'Além Mar';
 am.grupo = () => (['todas', 'alemmar'].includes(dash.params().grupo) ? dash.params().grupo : 'todas');
-am.periodo = () => (['7d', '30d', 'ano', '12m', 'tudo'].includes(dash.params().periodo) ? dash.params().periodo : '30d');
+am.periodo = () => (['7d', '30d', 'ano', '12m', 'tudo'].includes(dash.params().periodo) ? dash.params().periodo : '12m');
 am.PER = { '7d': 'últimos 7 dias', '30d': 'últimos 30 dias', ano: 'desde o início do ano', '12m': 'últimos 12 meses', tudo: 'todo o histórico' };
 am.fail = (el, st) => { el.classList.remove('dash-skeleton'); el.replaceChildren(); if (['error', 'connect', 'declined', 'missing'].includes(st)) { const p = document.createElement('div'); p.className = 'am-fail'; p.textContent = 'Falha ao carregar'; el.append(p); } };
 am.tip = (box) => { let t = box.querySelector('.am-tip'); if (!t) { t = document.createElement('div'); t.className = 'am-tip'; t.hidden = true; box.append(t); } return t; };
@@ -1349,7 +1408,7 @@ am.measure = (svg, txt, size) => { const t = svg.append('text').attr('font-size'
     tb.replaceChildren(...[...mine].reverse().map((r) => {
       const tr = document.createElement('tr'); tr.dataset.key = r.id;
       [am.day(r.data_ref), r.origem + (r.origem_estimada ? ' (provável)' : ''), am.dt(r.saida_continente)].forEach((t) => tr.append(am.el('td', '', t)));
-      [am.h(r.travessia_h), am.h(r.previsao_travessia_h), am.h(r.espera_fundeio_h), am.h(r.tempo_atracado_h)].forEach((t) => tr.append(am.el('td', 'num', t)));
+      [['travessia_h', r.travessia_h], [null, r.previsao_travessia_h], ['espera_fundeio_h', r.espera_fundeio_h], ['tempo_atracado_h', r.tempo_atracado_h]].forEach(([k, x]) => { const ex = k && (r.excluido_da_media || []).includes(k); const c = am.el('td', 'num' + (ex ? ' am-excl' : ''), am.h(x) + (ex ? ' *' : '')); if (ex) c.title = 'Fora da média: ' + (r.motivo_exclusao || []).join('; '); tr.append(c); });
       return tr;
     }));
     if (window.amPage !== 'barco') return;
@@ -1388,7 +1447,7 @@ am.measure = (svg, txt, size) => { const t = svg.append('text').attr('font-size'
     [...s.data].sort((a, b) => (a.data_ref < b.data_ref ? 1 : -1)).forEach((r) => {
       if (g === 'alemmar' && !am.isAM(r)) return;
       const cells = [r.origem + (r.origem_estimada ? ' (provável)' : ''), am.dt(r.saida_continente), r.atracou_direto ? 'atracou direto' : am.dt(r.chegada_fundeio), am.dt(r.atracacao), am.dt(r.desatracacao) + (r.desatracacao_fonte === 'Estimada pelos boletins' ? ' ~' : '')];
-      const nums = [am.h(r.travessia_h), am.h(r.espera_fundeio_h), am.h(r.tempo_atracado_h)];
+      const nums = [['travessia_h', r.travessia_h], ['espera_fundeio_h', r.espera_fundeio_h], ['tempo_atracado_h', r.tempo_atracado_h]].map(([k, x]) => am.h(x) + ((r.excluido_da_media || []).includes(k) ? ' *' : ''));
       if (q && ![r.embarcacao, ...cells, am.day(r.data_ref)].join(' ').toLowerCase().includes(q)) return;
       const tr = document.createElement('tr'); tr.dataset.key = r.id;
       am.nameCell(tr, r);
@@ -1438,4 +1497,4 @@ dash.onData(() => window.amRedraw());
   window.addEventListener('scroll', () => { if (matchMedia('(hover: none)').matches) hideTips(); }, { passive: true });
 })();
 </script>
-<script src="janelas_sim.js"></script><script src="janelas.js"></script></div><p class="radar-rodape">Página gerada em <span id="radar-gerado">—</span> · atualizada automaticamente a cada 4 horas, das 06:38 às 22:38 (horário de Recife).</p></body></html>
+<script src="janelas_sim.js"></script><script src="janelas.js"></script><script src="agora.js"></script></div><p class="radar-rodape">Página gerada em <span id="radar-gerado">—</span> · atualizada automaticamente a cada 4 horas, das 06:38 às 22:38 (horário de Recife).</p></body></html>

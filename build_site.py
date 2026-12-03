@@ -6,6 +6,9 @@ import json, sys, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 page_p, saida, dest, agora = sys.argv[1:5]; emb = "--embutir" in sys.argv
 IDS = ['viagens', 'fila_diaria', 'situacao_atual', 'programacao', 'frota', 'registros', 'posicoes_ais', 'janelas_cais']
+# A página mantida no repositório (pagina.html) tem prioridade sobre a que veio do argumento.
+if os.path.exists(os.path.join(HERE, "pagina.html")):
+    page_p = os.path.join(HERE, "pagina.html")
 page = open(page_p).read()
 # Janelas do cais: previsão de atracação com regras do cais e maré (janelas.py + perfil_cais.json).
 try:
@@ -19,8 +22,21 @@ except Exception as _e:
         json.dump({}, open(os.path.join(saida, "janelas_cais.json"), "w"))
 _jhtml = open(os.path.join(HERE, "janelas.html")).read()
 _nav_prog = '<button role="tab" id="nav-programacao" data-page="programacao" aria-selected="false">Programação portuária</button>'
-if 'id="nav-janelas"' not in page and _nav_prog in page:
-    page = page.replace(_nav_prog, _nav_prog + '\n        <button role="tab" id="nav-janelas" data-page="janelas" aria-selected="false">Janelas do cais</button>')
+_nav_visao = '<button role="tab" id="nav-visao" data-page="visao" aria-selected="true">Visão geral</button>'
+_nav_cad = '<button role="tab" id="nav-cadastro" data-page="cadastro" aria-selected="false">Cadastro da frota</button>'
+if 'id="nav-janelas"' not in page and _nav_visao in page:
+    page = page.replace(_nav_visao, _nav_visao + '\n        <button role="tab" id="nav-janelas" data-page="janelas" aria-selected="false">Janelas do cais</button>')
+# Programação portuária vai para o fim do menu (antes do cadastro)
+if _nav_prog in page and _nav_cad in page:
+    page = page.replace(_nav_prog, "", 1).replace(_nav_cad, _nav_prog + '\n        ' + _nav_cad, 1)
+# Visão geral: quadro "Agora no porto" no lugar das manobras e do mapa
+_ag = open(os.path.join(HERE, "agora.html")).read()
+_man = '<div class="am-card am-hero" id="card-manobras">'
+if 'id="card-agora"' not in page:
+    if _man in page:
+        page = page.replace(_man, _ag + "\n        " + _man, 1)
+    else:
+        print("aviso: card de manobras não encontrado; quadro Agora não inserido")
 if 'id="janelas"' not in page:
     if "<!-- DESEMPENHO -->" in page:
         page = page.replace("<!-- DESEMPENHO -->", _jhtml + "\n      <!-- DESEMPENHO -->", 1)
@@ -47,7 +63,7 @@ foot = '<p class="radar-rodape">Página gerada em <span id="radar-gerado">—</s
 os.makedirs(dest, exist_ok=True)
 if emb:
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    jjs = open(f"{HERE}/janelas_sim.js").read() + "\n" + open(f"{HERE}/janelas.js").read()
+    jjs = "\n".join(open(f"{HERE}/{f}").read() for f in ("janelas_sim.js", "janelas.js", "agora.js"))
     out = (head + f"<style>{tok}</style><script>{d3}</script><script>window.RADAR_DATA={blob};</script><script>{shim}</script></head><body>"
            f'<div id="dash-root">{page}<script>{jjs}</script></div>{foot}</body></html>')
     open(f"{dest}/radar.html", "w").write(out)
@@ -59,9 +75,9 @@ else:
         shutil.copy(f"{HERE}/d3.min.js", f"{dest}/d3.min.js")
     open(f"{dest}/radar.css", "w").write(tok); open(f"{dest}/radar-shim.js", "w").write(shim)
     open(f"{dest}/index.html", "w").write(head + '<link rel="stylesheet" href="radar.css"><script src="d3.min.js"></script><script src="radar-shim.js"></script></head><body>'
-        f'<div id="dash-root">{page}<script src="janelas_sim.js"></script><script src="janelas.js"></script></div>{foot}</body></html>')
+        f'<div id="dash-root">{page}<script src="janelas_sim.js"></script><script src="janelas.js"></script><script src="agora.js"></script></div>{foot}</body></html>')
     if not same:
-        for f in ("janelas_sim.js", "janelas.js"):
+        for f in ("janelas_sim.js", "janelas.js", "agora.js"):
             shutil.copy(f"{HERE}/{f}", f"{dest}/{f}")
     open(f"{dest}/.nojekyll", "w").write("")
 print("ok")

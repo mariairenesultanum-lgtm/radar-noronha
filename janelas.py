@@ -11,7 +11,8 @@ Como a previsão é feita
    porto no histórico: quanto tempo antes/depois da preamar ele costuma manobrar e a altura mínima
    de maré com que já atracou (o que reflete o calado). Barcos que quase sempre desatracam perto da
    preamar também esperam a maré para sair.
-3. Permanência no cais: mediana das últimas atracações de cada barco.
+3. Permanência no cais: valor típico (mediana) das últimas atracações de cada barco, que acerta mais que a média
+   nos testes; a média aparece no painel só para leitura.
 4. Simulação: a partir do último boletim, a fila (fundeio + navegando, por ordem de chegada) é
    encaixada no cais respeitando as regras e as janelas de maré. Manobras já programadas no grupo
    são mantidas no horário anunciado.
@@ -165,6 +166,23 @@ def aprender(viagens, programacao, perfil, tide_hist, ate=None):
             h = (t - aberto.pop(v)).total_seconds() / 3600
             if 1 <= h <= 120:
                 dur[v].append(h)
+    # preferir as permanências confirmadas (mensagem do porto/comandante ou horário anunciado)
+    conf, conf2 = collections.defaultdict(list), collections.defaultdict(list)
+    for vg in sorted(viagens, key=lambda x: x.get("atracacao") or ""):
+        h = vg.get("tempo_atracado_h")
+        if "tempo_atracado_h" in (vg.get("excluido_da_media") or []):
+            continue
+        if not h or h > 72 or (ate and (P(vg.get("desatracacao")) or ate) >= ate):
+            continue
+        if vg.get("desatracacao_fonte") == "Confirmada em mensagem" and vg.get("atracacao_fonte") == "Confirmada em mensagem":
+            conf[vg["embarcacao"]].append(h)
+        elif vg.get("desatracacao_fonte") in ("Confirmada em mensagem", "Horário programado (sem confirmação)"):
+            conf2[vg["embarcacao"]].append(h)
+    for v in set(conf) | set(conf2):
+        if len(conf[v]) >= 6:
+            dur[v] = conf[v]
+        elif len(conf[v]) + len(conf2[v]) >= 4:
+            dur[v] = conf2[v] + conf[v]
     for vg in viagens:  # complemento com as viagens (tempo atracado estimado)
         if vg.get("tempo_atracado_h") and len(dur[vg["embarcacao"]]) < 5 and (not ate or (P(vg.get("desatracacao")) or ate) < ate):
             dur[vg["embarcacao"]].append(vg["tempo_atracado_h"])
@@ -192,7 +210,7 @@ def aprender(viagens, programacao, perfil, tide_hist, ate=None):
         ds = dur.get(v, [])[-20:]
         o["n_perm"] = len(ds)
         if len(ds) >= 4:
-            o["dur"] = round(statistics.median(ds), 1); o["dur_q1"] = round(q(ds, 0.25), 1); o["dur_q3"] = round(q(ds, 0.75), 1)
+            o["dur"] = round(statistics.median(ds), 1); o["dur_media"] = round(statistics.mean(ds), 1); o["dur_q1"] = round(q(ds, 0.25), 1); o["dur_q3"] = round(q(ds, 0.75), 1)
         else:
             o["dur"] = d["dur"]; o["dur_q1"] = round(d["dur"] * 0.7, 1); o["dur_q3"] = round(d["dur"] * 1.3, 1)
         par[v] = o
@@ -392,7 +410,7 @@ def main(pasta, perfil_path, out_path):
             "pct_sozinho": b.get("pct_sozinho"), "boletins_atracado": b.get("boletins_atracado"),
             "dividiu_com": ", ".join(f"{d['embarcacao']} ({d['boletins']})" for d in b.get("dividiu_com", [])[:5]) or "—",
             "mare_min_m": p["hmin"], "janela_antes_h": round(-p["lo"], 1), "janela_depois_h": round(p["hi"], 1),
-            "sai_na_mare": p["sai_na_mare"], "permanencia_h": p["dur"], "permanencia_q1_h": p["dur_q1"], "permanencia_q3_h": p["dur_q3"],
+            "sai_na_mare": p["sai_na_mare"], "permanencia_h": p["dur"], "permanencia_media_h": p.get("dur_media", p["dur"]), "permanencia_q1_h": p["dur_q1"], "permanencia_q3_h": p["dur_q3"],
             "n_manobras": p["n_atr"], "n_permanencias": p["n_perm"],
         })
     ocup = [{"embarcacao": o["v"], "classe": o["cls"], "empresa": empresa.get(o["v"]), "ini": F(o["ini"]), "fim": F(o["fim"]),
@@ -403,14 +421,14 @@ def main(pasta, perfil_path, out_path):
     n = int(timedelta(days=17) / STEP)
     trav = collections.defaultdict(lambda: collections.defaultdict(list))
     for vg in sorted(viagens, key=lambda x: x.get("data_ref") or ""):
-        if vg.get("travessia_h") and vg.get("origem"):
+        if vg.get("travessia_h") and vg.get("origem") and "travessia_h" not in (vg.get("excluido_da_media") or []):
             trav[vg["embarcacao"]][vg["origem"]].append(vg["travessia_h"])
     travessia = {}
     for v, por in trav.items():
         travessia[v] = {}
         for o, xs in por.items():
             xs = xs[-15:]
-            travessia[v][o] = {"med": round(statistics.median(xs), 1), "q1": round(q(xs, 0.25), 1), "q3": round(q(xs, 0.75), 1), "n": len(xs)}
+            travessia[v][o] = {"med": round(statistics.median(xs), 1), "media": round(statistics.mean(xs), 1), "q1": round(q(xs, 0.25), 1), "q3": round(q(xs, 0.75), 1), "n": len(xs)}
     chaves = ("classe", "lo", "hi", "hmin", "sai_na_mare", "des_lo", "des_hi", "des_hmin", "dur", "dur_q1", "dur_q3")
     sim = {
         "ref": F(ref), "t0": F(tide_hist.ini + i0 * STEP), "passo_min": int(STEP.total_seconds() // 60),
