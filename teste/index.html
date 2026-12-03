@@ -65,6 +65,7 @@
   .am-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; white-space: nowrap; }
   .am-pill.nav { color: var(--am-nav); } .am-pill.fun { color: var(--color-warn); } .am-pill.atr { color: var(--am-green); }
   .am-pill.est { color: var(--color-fg-muted); border-style: dashed; } .am-pill.prog { color: var(--am-orange); } .am-pill.ok { color: var(--am-green); } .am-pill.none { color: var(--color-fg-muted); }
+  .am-excl { color: var(--color-fg-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
   .am-alert { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
   .am-sub { display: block; color: var(--color-fg-muted); font-size: 11px; white-space: normal; }
 
@@ -644,7 +645,7 @@
             <h3>Histórico de viagens</h3>
             <input class="am-input" id="busca-viagens" type="search" placeholder="Buscar barco, origem ou data" aria-label="Buscar viagens">
           </div>
-          <p class="am-note">Uma linha por ida a Noronha. "~" marca desatracação estimada pelos boletins; campos vazios são etapas que o boletim não informou. Segue o modo Toda a rota / Frota Além Mar.</p>
+          <p class="am-note">Uma linha por ida a Noronha. "~" marca desatracação estimada pelos boletins; valores riscados com * ficaram fora das médias (ver lista abaixo); campos vazios são etapas que o boletim não informou. Segue o modo Toda a rota / Frota Além Mar.</p>
           <div class="am-tablebox">
             <table id="tab-viagens" data-source="viagens" data-row-key="id">
               <thead><tr>
@@ -662,6 +663,25 @@
             </table>
           </div>
         </div>
+        <div class="am-card" id="card-excluidos">
+          <h3>Valores deixados fora das médias</h3>
+          <p class="am-note">Registros impossíveis ou muito fora do padrão do próprio barco, que quase sempre são erro de digitação no boletim ou de leitura da conversa. Eles continuam no histórico (riscados e com *), mas não entram nas médias. Travessia: mais rápida que 65% ou mais lenta que 180% do normal do barco saindo do mesmo porto. Tempo atracado: mais de 30 h acima do normal. Espera e permanência: mais de 5 dias acima do normal. Se algum destes estiver certo, avise para voltar a contar.</p>
+          <div class="am-tablebox" style="max-height: 22rem">
+            <table id="tab-excluidos"><thead><tr><th>Chegada</th><th>Embarcação</th><th>Origem</th><th>Por que ficou fora</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <script>
+        (() => {
+          const draw = () => {
+            const s = dash.data('viagens'); const tb = document.querySelector('#tab-excluidos tbody'); if (!tb || s.status !== 'ok') return;
+            tb.replaceChildren();
+            const rs = s.data.filter((r) => (r.excluido_da_media || []).length).sort((a, b) => (a.data_ref < b.data_ref ? 1 : -1));
+            rs.forEach((r) => { const tr = document.createElement('tr'); tr.append(am.el('td', '', am.day ? am.day(r.data_ref) : r.data_ref)); am.nameCell(tr, r); tr.append(am.el('td', '', r.origem), am.el('td', '', (r.motivo_exclusao || []).join('; '))); tb.append(tr); });
+            if (!rs.length) { const tr = document.createElement('tr'); const c = am.el('td', '', 'Nenhum valor excluído.'); c.colSpan = 4; tr.append(c); tb.append(tr); }
+          };
+          dash.onData(draw);
+        })();
+        </script>
       </section>
 
       <!-- CADASTRO -->
@@ -760,7 +780,7 @@ dash.calc('kpi', {
       const pv = v.filter((r) => r.erro_previsao_h != null);
       const pg = programacao.filter((r) => r.dia > from && r.dia <= to && r.desvio_h != null && grp(g)(r));
       const pa = programacao.filter((r) => r.dia > from && r.dia <= to && grp(g)(r));
-      const val = (k) => v.map((r) => r[k]).filter((x) => x != null);
+      const val = (k) => v.filter((r) => !(r.excluido_da_media || []).includes(k)).map((r) => r[k]).filter((x) => x != null);
       return {
         viagens: v.length,
         travessia_mediana: r1(med(val('travessia_h'))), n_trav: val('travessia_h').length,
@@ -804,7 +824,7 @@ dash.calc('mensal', {
     }
     return [...by.keys()].sort().map((k) => {
       const rs = by.get(k);
-      const e = med(rs.map((r) => r.espera_fundeio_h));
+      const e = med(rs.filter((r) => !(r.excluido_da_media || []).includes('espera_fundeio_h')).map((r) => r.espera_fundeio_h));
       const am = rs.filter((r) => r.empresa === 'Além Mar').length;
       return { mes: k, viagens_total: rs.length, viagens_alemmar: am, viagens_outras: rs.length - am, espera_mediana: e == null ? null : Math.round(e * 10) / 10 };
     });
@@ -816,7 +836,7 @@ dash.calc('frota_kpi', {
   title: 'Indicadores por embarcação',
   description: 'Por barco e período: viagens (total), medianas de travessia, espera, tempo atracado e intervalo entre viagens, acerto da previsão (± 6 h) e última chegada.',
   fn: (viagens) => {
-    const med = (a) => { const s = a.filter((x) => x != null && !isNaN(x)).map(Number); if (!s.length) return null; return s.reduce((x, y) => x + y, 0) / s.length; };
+    const med = (a) => { const s = a.filter((x) => x != null && !isNaN(x)).map(Number); if (!s.length) return null; return s.reduce((x, y) => x + y, 0) / s.length; }; const ok = (rs, k) => rs.filter((r) => !(r.excluido_da_media || []).includes(k)).map((r) => r[k]);
     const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
     const anchor = viagens.reduce((m, r) => (r.data_ref > m ? r.data_ref : m), '');
     const shift = (iso, days) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - days); return d.toISOString().slice(0, 10); };
@@ -833,8 +853,8 @@ dash.calc('frota_kpi', {
         for (let i = 1; i < all.length; i++) if (all[i].data_ref > from) gaps.push((new Date(all[i].data_ref) - new Date(all[i - 1].data_ref)) / 864e5);
         const pv = rs.filter((r) => r.erro_previsao_h != null);
         out.push({ periodo: p, embarcacao: b, empresa: all.length ? all[0].empresa : (viagens.find((r) => r.embarcacao === b) || {}).empresa,
-          viagens: rs.length, travessia_mediana: r1(med(rs.map((r) => r.travessia_h))), espera_mediana: r1(med(rs.map((r) => r.espera_fundeio_h))),
-          atracado_mediano: r1(med(rs.map((r) => r.tempo_atracado_h))), intervalo_mediano_dias: r1(med(gaps.filter((g) => g < 60))),
+          viagens: rs.length, travessia_mediana: r1(med(ok(rs, 'travessia_h'))), espera_mediana: r1(med(ok(rs, 'espera_fundeio_h'))),
+          atracado_mediano: r1(med(ok(rs, 'tempo_atracado_h'))), intervalo_mediano_dias: r1(med(gaps.filter((g) => g < 60))),
           acerto_previsao: pv.length >= 3 ? Math.round((pv.filter((r) => Math.abs(r.erro_previsao_h) <= 6).length / pv.length) * 1000) / 1000 : null,
           ultima_chegada: rs.map((r) => r.atracacao || r.chegada_fundeio).filter(Boolean).sort().pop() || null });
       }
@@ -1388,7 +1408,7 @@ am.measure = (svg, txt, size) => { const t = svg.append('text').attr('font-size'
     tb.replaceChildren(...[...mine].reverse().map((r) => {
       const tr = document.createElement('tr'); tr.dataset.key = r.id;
       [am.day(r.data_ref), r.origem + (r.origem_estimada ? ' (provável)' : ''), am.dt(r.saida_continente)].forEach((t) => tr.append(am.el('td', '', t)));
-      [am.h(r.travessia_h), am.h(r.previsao_travessia_h), am.h(r.espera_fundeio_h), am.h(r.tempo_atracado_h)].forEach((t) => tr.append(am.el('td', 'num', t)));
+      [['travessia_h', r.travessia_h], [null, r.previsao_travessia_h], ['espera_fundeio_h', r.espera_fundeio_h], ['tempo_atracado_h', r.tempo_atracado_h]].forEach(([k, x]) => { const ex = k && (r.excluido_da_media || []).includes(k); const c = am.el('td', 'num' + (ex ? ' am-excl' : ''), am.h(x) + (ex ? ' *' : '')); if (ex) c.title = 'Fora da média: ' + (r.motivo_exclusao || []).join('; '); tr.append(c); });
       return tr;
     }));
     if (window.amPage !== 'barco') return;
@@ -1427,7 +1447,7 @@ am.measure = (svg, txt, size) => { const t = svg.append('text').attr('font-size'
     [...s.data].sort((a, b) => (a.data_ref < b.data_ref ? 1 : -1)).forEach((r) => {
       if (g === 'alemmar' && !am.isAM(r)) return;
       const cells = [r.origem + (r.origem_estimada ? ' (provável)' : ''), am.dt(r.saida_continente), r.atracou_direto ? 'atracou direto' : am.dt(r.chegada_fundeio), am.dt(r.atracacao), am.dt(r.desatracacao) + (r.desatracacao_fonte === 'Estimada pelos boletins' ? ' ~' : '')];
-      const nums = [am.h(r.travessia_h), am.h(r.espera_fundeio_h), am.h(r.tempo_atracado_h)];
+      const nums = [['travessia_h', r.travessia_h], ['espera_fundeio_h', r.espera_fundeio_h], ['tempo_atracado_h', r.tempo_atracado_h]].map(([k, x]) => am.h(x) + ((r.excluido_da_media || []).includes(k) ? ' *' : ''));
       if (q && ![r.embarcacao, ...cells, am.day(r.data_ref)].join(' ').toLowerCase().includes(q)) return;
       const tr = document.createElement('tr'); tr.dataset.key = r.id;
       am.nameCell(tr, r);
